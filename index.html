@@ -646,7 +646,8 @@ function addD(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
 function inR(d,a,b){return d>=addD(a,0).setHours(0,0,0,0)&&d<=addD(b,0).setHours(23,59,59,0)}
 function holiday(d){const y=d.getFullYear(),mo=d.getMonth(),da=d.getDate();
   if(mo===11&&da>=26||mo===0&&da===1)return [1.4,'New Year’s week'];
-  if(mo===11&&da>=20)return [da===25?1.3:1.2,'Christmas week'];
+  // Christmas week builds day by day (Touring Plans' Dec 19–22, 2026 forecasts rise gradually; Dec 5 fix)
+  if(mo===11&&da>=20)return [XMAS_RAMP[da]||1.2,'Christmas week'];
   if(mo===0&&da<=4)return [1.12,'New Year holiday'];
   const tg=nthDow(y,10,4,4);if(inR(d,addD(tg,-5),addD(tg,3)))return [1.18,'Thanksgiving week'];
   const ea=easter(y);if(inR(d,addD(ea,-7),addD(ea,1)))return [1.2,'Easter week'];
@@ -658,8 +659,19 @@ function holiday(d){const y=d.getFullYear(),mo=d.getMonth(),da=d.getDate();
   if(mo===6&&da>=2&&da<=6)return [1.12,'Fourth of July'];
   if(mo===2&&da>=8||mo===3&&da<=20)return [1.08,'Spring break'];
   return [1,''];}
+const XMAS_RAMP={20:1.05,21:1.1,22:1.15,23:1.2,24:1.2,25:1.3};
 function dayFactor(pk,d){const D=CAL.dow[pk],mean=D.reduce((a,b)=>a+b,0)/7;return CAL.month[d.getMonth()]*(1+(D[d.getDay()]-mean)*0.006)*holiday(d)[0]}
-function crowdLevel(f){return clamp(Math.round((f-0.72)/0.075)+1,1,10)}
+// Crowd level 1–10 on Touring Plans' scale (Dec 5): wait multiplier per level vs level 5, geometric mean of the
+// Big Thunder / 7 Dwarfs / Test Track / Flight of Passage level-to-wait ranges. A factor maps to the nearest level in log terms.
+const CROWD_M=[0.51,0.73,0.85,0.91,1,1.10,1.21,1.36,1.54,1.87];
+function crowdLevel(f){if(!(f>0))return 1;let L=1;for(let i=1;i<10;i++)if(f>=Math.sqrt(CROWD_M[i-1]*CROWD_M[i]))L=i+1;return L}
+function crowdFactor(L){return CROWD_M[clamp(Math.round(L),1,10)-1]}
+// Party-night crowd effect (Dec 5, from recorded days and Touring Plans): MK is light on Very Merry / Not-So-Scary party days
+// and busier on the regular days between them; Jollywood Nights don't change Hollywood Studios' daytime crowds.
+const PARTY_ADJ={on:0.75,between:1.12};
+function mkPartyBetween(d){if(partyMK(d))return false;let b=false,a=false;for(let i=1;i<=3;i++){if(partyMK(addD(d,-i)))b=true;if(partyMK(addD(d,i)))a=true}return b&&a}
+function partyAdj(pk,d){if(pk!=='MK')return 1;return partyMK(d)?PARTY_ADJ.on:mkPartyBetween(d)?PARTY_ADJ.between:1}
+function fcFactor(pk,d){return dayFactor(pk,d)*partyAdj(pk,d)}
 
 // ================= PARK HOURS & EVENTS =================
 // Posted 2026-27 dates where Disney has announced them; otherwise the usual pattern (marked as estimated).
@@ -1074,10 +1086,10 @@ function rfLoad(pk,date){try{const s=localStorage.getItem(rfKey(pk,date));return
 function rfStore(c){try{localStorage.setItem(rfKey(c.pk,c.date),JSON.stringify(c))}catch(e){}}
 function rfPrune(){try{const cut=rfAddDays(orlandoNow().date,-70);for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);const m=k&&k.match(/^wdwsim\.hist\.v\d+\.\w+\.(\d{4}-\d\d-\d\d)$/);if(m&&(m[1]<cut||!k.startsWith('wdwsim.hist.v'+RF_VER+'.')))localStorage.removeItem(k)}}catch(e){}}
 // Run fn with the game set up for another date (forecast level, no re-forecast), then put everything back
-function rfSandbox(date,fn){const K={date:G.date,deluxe:G.deluxe,pf:{...G.pf},pfFc:G.pfFc&&{...G.pfFc},crowd:G.crowd,hours:G.hours,mult:G.pfMult,seeds:RIDES.map(r=>r.seed),dpw:DPW,P:{}};
+function rfSandbox(date,fn){const NK={list:NTF.list,n:NTF.n,seenN:NTF.seenN};const K={date:G.date,deluxe:G.deluxe,pf:{...G.pf},pfFc:G.pfFc&&{...G.pfFc},crowd:G.crowd,hours:G.hours,mult:G.pfMult,seeds:RIDES.map(r=>r.seed),dpw:DPW,P:{}};
   for(const k in PARKS){const P=PARKS[k];K.P[k]={open:P.open,close:P.close,ee:P.ee,eeh:P.eeh,party:P.party,events:P.events}}
   const off=RF.off;RF.off=true;try{prepDay(date,1,null);return fn()}finally{RF.off=off;G.date=K.date;G.deluxe=K.deluxe;Object.assign(G.pf,K.pf);G.crowd=K.crowd;G.hours=K.hours;G.pfMult=K.mult;G.pfFc=K.pfFc;
-    RIDES.forEach((r,i)=>r.seed=K.seeds[i]);for(const k in K.P)Object.assign(PARKS[k],K.P[k]);DPW=K.dpw}}
+    RIDES.forEach((r,i)=>r.seed=K.seeds[i]);for(const k in K.P)Object.assign(PARKS[k],K.P[k]);DPW=K.dpw;NTF.list=NK.list;NTF.n=NK.n;NTF.seenN=NK.seenN}}
 function rfW(r){return clamp(r.avg/45,0.3,1.5)}
 // Residuals of one recorded day against the plain forecast: rows [rid, min, hourFromOpen, x, weight, curve, observed]
 function rfResid(c){const id=c.pk+'|'+c.date;if(RF.res[id]&&RF.res[id].src===c)return RF.res[id];
@@ -1120,8 +1132,15 @@ function rfUpdateToday(pk,c){const today=orlandoNow().date;if(c.date!==today)ret
 // Apply today's reads to the game: park factor = forecast × read; curveAt adds the calibrated hour shape and ride bias
 function rfApplyDay(){if(RF.off)return;const today=orlandoNow().date;let ch=false;
   for(const pk in PARKS){const e=RF.est[pk],on=!!(e&&G.date===today&&e.date===today),fc=G.pfFc&&G.pfFc[pk];if(!fc)continue;
-    if(on){G.pf[pk]=clamp(fc/(G.pfMult||1)*Math.exp(e.L)*(e.units>=4?1:(G.pfMult||1)),0.5,2.2);RF.act[pk]=e.cal;ch=true}else{if(RF.act[pk])ch=true;G.pf[pk]=fc;RF.act[pk]=null}}
+    if(on){G.pf[pk]=clamp(fc/(G.pfMult||1)*Math.exp(e.L)*(e.units>=4?1:(G.pfMult||1)),0.5,2.2);RF.act[pk]=e.cal;ch=true}
+    else{const cal=rfFcCal(pk);if(cal){G.pf[pk]=clamp(fc*Math.exp(cal.G),0.5,2.2);RF.act[pk]=cal;ch=true}else{if(RF.act[pk])ch=true;G.pf[pk]=fc;RF.act[pk]=null}}}
   if(ch){G.crowd=Object.values(G.pf).reduce((a,b)=>a+b,0)/4;DPW={}}}
+// Forecast days (and today before a read exists) use the calibration from recorded days once there are enough of them:
+// calendar bias G, hour shape s[k], ride bias b. Leave-one-out on 18 days/park (Dec 5) beat the plain forecast in every park.
+const RF_FC_MIN=8;
+function rfFcCal(pk){if(RF.off||RF.fcOff)return null;let cal=null;try{cal=rfCal(pk,orlandoNow().date)}catch(e){return null}return cal&&cal.n>=RF_FC_MIN?cal:null}
+function rfFcMul(pk){const c=rfFcCal(pk);return c?Math.exp(c.G):1}
+function rfFcN(){let n=0;for(const pk in PARKS){const c=rfFcCal(pk);if(c)n=Math.max(n,c.n)}return n}
 function rfMul(r,t){const cal=RF.act[r.pk];if(!cal||RF.off)return 1;const k=Math.floor((t-PARKS[r.pk].open*60)/60);return rfMulRaw(cal,r.id,k)}
 async function rfFetch(pk,date){const res=await fetch(HIST_URL+'?park='+pk+'&date='+date,{cache:date===orlandoNow().date?'no-cache':'default'});if(!res.ok)throw new Error('HTTP '+res.status);const d=await res.json();if(!d||!Array.isArray(d.snaps))throw new Error('bad data');return rfCompact(d)}
 // One request at a time, RF_GAP apart (the Worker allows 30/min per phone)
@@ -1325,7 +1344,7 @@ function dpSave(date,s){try{localStorage.setItem(DP_KEY+date,JSON.stringify(s))}
 function dpDefaults(pk){return{pk:pk||'MK',must:[],ll:'mine',lunch:true,extras:true,pace:'bal'}}
 const dpPaceOf=S=>S&&DP_PACE.hasOwnProperty(S.pace)?S.pace:'bal';
 function prepDay(dstr,mult,hid){NTF.list=[];NTF.n=NTF.seenN=0;const day=parseDay(dstr)||new Date();G.date=ymd(day);G.deluxe=DELUXE.has(hid);const HR=applyHours(day);
-  for(const k in G.pf)G.pf[k]=clamp(dayFactor(k,day)*mult*(PARKS[k].party?0.85:1),0.6,1.7);G.crowd=Object.values(G.pf).reduce((a,b)=>a+b,0)/4;
+  for(const k in G.pf)G.pf[k]=clamp(fcFactor(k,day)*mult,0.6,1.7);G.crowd=Object.values(G.pf).reduce((a,b)=>a+b,0)/4;
   RIDES.forEach(r=>r.seed=hash(G.date+r.id)*10);DPW={};G.pfMult=mult;G.pfFc={...G.pf};rfApplyDay();return HR}
 let DPW={};
 let DPX=null; // stress-test day model: {wait(r,t,w), up(r,t)} or null
@@ -3829,7 +3848,7 @@ function llSumUpdate(){const pl=llLoadPlan(llSetupDate()),bits=[];const fm=k=>`$
   const sp=(pl.sp||[]).filter(Boolean);if(sp.length)bits.push('Single Pass: '+sp.map(fm).join(', '));if(pl.prem)bits.push(`Premier ${PARKS[pl.prem].short}`);
   $('#llSum').innerHTML=bits.length?bits.join('<br>'):'No passes yet. Plan them here or buy during the day.'}
 function openLLSetup(){LLP=llLoadPlan(llSetupDate());prepDay(llSetupDate(),+$('#segCrowd [aria-pressed="true"]').dataset.v,selH.value);renderLLSetup();$('#llsetup').hidden=false;$('#llsetup').scrollTop=0}
-function renderLLSetup(){const d=parseDay(llSetupDate())||new Date(),HR=hoursFor(d),mult=+$('#segCrowd [aria-pressed="true"]').dataset.v,f=k=>dayFactor(k,d)*mult,P=LLP;
+function renderLLSetup(){const d=parseDay(llSetupDate())||new Date(),HR=hoursFor(d),mult=+$('#segCrowd [aria-pressed="true"]').dataset.v,f=k=>fcFactor(k,d)*mult*rfFcMul(k),P=LLP;
   P.picks=P.picks||[];P.sp=P.sp||[];
   const timeOpts=(pk,sel)=>{const H=HR.parks[pk];let o='';for(let s=Math.round(H.open*60);s<=H.close*60-LL_WIN;s+=5)o+=`<option value="${s}"${s===sel?' selected':''}>${fmtClock(s)}</option>`;return o};
   const parkSeg=(key,cur)=>`<div class="seg" data-k="${key}"><button data-v="" aria-pressed="${!cur}">None</button>${['MK','EP','HS','AK'].map(k=>`<button data-v="${k}" aria-pressed="${cur===k}">${PARKS[k].short}</button>`).join('')}</div>`;
@@ -4777,7 +4796,7 @@ function confCardHTML(){const P=G.plan;if(!CONF||!CONF.on||!P||!P.res.nMust)retu
 const selH=$('#selHotel');RESORTS.forEach(h=>{const o=document.createElement('option');o.value=h.id;o.textContent=h.name;selH.appendChild(o)});selH.value='pop';
 function segPick(id,cb){const el=$(id);el.querySelectorAll('button').forEach(b=>b.onclick=()=>{el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');cb&&cb(b)})}
 const inDate=$('#inDate');inDate.value=ymd(new Date());
-function showForecast(){liveNoteUpdate();livePoll(false);rfNoteUpdate();rfTick(false);const d=parseDay(inDate.value);if(!d){$('#crowdFc').textContent='';$('#hoursFc').textContent='';return}showHours(d);const hol=holiday(d)[1];const mult=+$('#segCrowd [aria-pressed="true"]').dataset.v;$('#crowdFc').innerHTML=`Crowd forecast (1–10): `+['MK','EP','HS','AK'].map(k=>`${PARKS[k].short} <b>${crowdLevel(dayFactor(k,d)*mult*(hoursFor(d).parks[k].party?0.85:1))}</b>`).join(' · ')+(hol?` · ${hol}`:'')}
+function showForecast(){liveNoteUpdate();livePoll(false);rfNoteUpdate();rfTick(false);const d=parseDay(inDate.value);if(!d){$('#crowdFc').textContent='';$('#hoursFc').textContent='';return}showHours(d);const hol=holiday(d)[1];const mult=+$('#segCrowd [aria-pressed="true"]').dataset.v;$('#crowdFc').innerHTML=`Crowd forecast (1–10): `+['MK','EP','HS','AK'].map(k=>`${PARKS[k].short} <b>${crowdLevel(fcFactor(k,d)*mult*rfFcMul(k))}</b>`).join(' · ')+(hol?` · ${hol}`:'')+(rfFcN()?` <small>(tuned on ${rfFcN()} recorded days)</small>`:'')}
 function showHours(d){const HR=hoursFor(d),deluxe=DELUXE.has(selH.value);const ks=['MK','EP','HS','AK'];let html=ks.map(k=>{const P=HR.parks[k];return `${PARKS[k].short} <b>${hh(P.open)}–${hh(P.close)}</b>`}).join(' · ');html+=`<br>Early Entry 30 min before opening at every park for Disney hotel guests.`;ks.forEach(k=>{const P=HR.parks[k];if(P.party)html+=`<br><span class="ev">${P.party}: ${PARKS[k].short} closes ${hh(P.close)} to day guests.</span>`;if(P.eeh)html+=`<br><span class="eeh">Extended Evening Hours: ${PARKS[k].short} ${hh(P.eeh.from)}–${hh(P.eeh.to)} ${deluxe?'(your hotel qualifies)':'(deluxe hotels only)'}</span>`});if(HR.estimated)html+=`<br><i>Hours estimated from the usual pattern.</i>`;$('#hoursFc').innerHTML=html;const first=Math.min(...['MK','EP','HS'].map(k=>HR.parks[k].ee));const rd=Math.round(clamp(first-0.75,7,9)*4)*15;const b=$('#segTime button');b.dataset.v=rd;b.textContent='Rope drop · '+fmtClock(rd).replace(' AM','')}
 selH.addEventListener('change',showForecast);
 inDate.addEventListener('change',()=>{showForecast();llSumUpdate();daySumUpdate()});inDate.addEventListener('input',()=>{showForecast();llSumUpdate();daySumUpdate()});
@@ -5270,7 +5289,7 @@ function tick(now){const pv=PV.on;if(pv&&(G.real||!G.started||G.over)&&now-PV.ti
     camStep(now);controls.update();skyDome.position.copy(camera.position);renderFrame();updateLabels()}
   if(G.started){updateHUD();runTick();try{pushTick()}catch(e){}try{confTick()}catch(e){}if(pv)pvRefresh(false)}
 }
-window.WDW={DBG,dbgText,bindAll,PIN,pinPage,PV,NTF,toast:(t,d)=>toast(t,d),openNtf:()=>openNtf(),dpStartBlk:p=>dpStartBlk(p),effectiveStart:()=>effectiveStart(),actDone:()=>actDone(),awayOf:(n,p)=>awayOf(n,p),dpGameOpts:(S,x)=>dpGameOpts(S,x),openEditPlan:c=>openEditPlan(c),pvRefresh:f=>pvRefresh(f),planViewHTML:()=>planViewHTML(),pvLockItems:()=>pvLockItems(),dinGrace:()=>dinGrace(),llTask:()=>llTask(),LLT,llUse:r=>llUse(r),openEndDay:()=>openEndDay(),pvTab:k=>pvTab(k),showTick:()=>{showClock=0;showTick(1)},showHeldAll,setView:v=>setView(v),openSteps:()=>openSteps(),openDoing:()=>openDoing(),testReset:()=>{DPV={edit:false};FIX.open=false;closeSheet()},cdList:()=>cdList(),cdRender:()=>{CD.html='';cdRender()},CD,planTo,autoUndo,nowModel:()=>NOWC.m,nowTarget,nowTap,openFix:()=>openFix(),stepsRefresh:()=>stepsRefresh(),dpvEdit:()=>{DPV.edit=true;DPV.S=null},SHOWS,showIngest,showsFor,showEventsReal,openShows,showBlock,showNode,showRideTimes,showPoll,showAddGame,showGo,PUSH,pushPlan,pushSync,openPush,pushSupport,pushDataText,pushDataImport,llOdds,llObs,llObsAdd,llCalFor,CONF,confRun,confOpts,confCompare,confCardHTML,openLLEnter,endDay,resBuild,resHTML,resShow,resLoad,resLatest,RUN,runSave,runLoad,runClear,runResume,runState,runBox,runFind,AUTO,RT,autoCheck,autoReasons,autoReplan,autoDiff,rtRodeIt,rtAt,rtNow,openWhere,dpGameOpts,camera,controls,RF,rfCompact,rfStore,rfLoad,rfResid,rfCalibrate,rfEstimate,rfBacktest,rfUpdateToday,rfApplyDay,rfMul,rfCal,openRF,rfAfterUpdate,rfNoteUpdate,rfTick,rfBannerHTML,liveMatch,stRun,stHTML,stCalib,stModelDay,dpParseTP,dpApplyImport,scene,setGfx,LIGHT,sunDir,fwShows,fwSim:(n,dt)=>{for(let i=0;i<n;i++)updateFireworks(dt)},holdTime:t=>{G.holdT=t==null?null:t*60;if(t!=null)G.t=t*60},dpRun,dpRunDay,dpLegs,dpAllMust,getDPS:()=>DPS,dpStartOpts:S=>dpStartOpts(S),dpMakeGame,dpProgress,dpLoad,dpSave,openPlan,openDaySetup,prepDay,llFromPlan,llFresh,llBook,llNext,llRecs,llUse,llHeld,llTick,llPlanErrors,llSuggest,llLoadPlan,openLL,openRides,openPicks,LIVE,liveIngest,liveFor,curveAt,orlandoNow,livePoll,G,go,flyTo,setFollow,RIDE_BY,PARKS,camera,controls,openRide,closeSheet,rawWait,waitAt,dayFactor,holiday,hoursFor,applyHours,accessOpen,lastClose,renderer,dijkstra,NI,NODES,RESORTS,RIDES,LINES};
+window.WDW={DBG,crowdLevel,crowdFactor,partyAdj,fcFactor,rfFcCal,rfFcMul,RF_FC_MIN,PARTY_ADJ,XMAS_RAMP,rfSandbox,dbgText,bindAll,PIN,pinPage,PV,NTF,toast:(t,d)=>toast(t,d),openNtf:()=>openNtf(),dpStartBlk:p=>dpStartBlk(p),effectiveStart:()=>effectiveStart(),actDone:()=>actDone(),awayOf:(n,p)=>awayOf(n,p),dpGameOpts:(S,x)=>dpGameOpts(S,x),openEditPlan:c=>openEditPlan(c),pvRefresh:f=>pvRefresh(f),planViewHTML:()=>planViewHTML(),pvLockItems:()=>pvLockItems(),dinGrace:()=>dinGrace(),llTask:()=>llTask(),LLT,llUse:r=>llUse(r),openEndDay:()=>openEndDay(),pvTab:k=>pvTab(k),showTick:()=>{showClock=0;showTick(1)},showHeldAll,setView:v=>setView(v),openSteps:()=>openSteps(),openDoing:()=>openDoing(),testReset:()=>{DPV={edit:false};FIX.open=false;closeSheet()},cdList:()=>cdList(),cdRender:()=>{CD.html='';cdRender()},CD,planTo,autoUndo,nowModel:()=>NOWC.m,nowTarget,nowTap,openFix:()=>openFix(),stepsRefresh:()=>stepsRefresh(),dpvEdit:()=>{DPV.edit=true;DPV.S=null},SHOWS,showIngest,showsFor,showEventsReal,openShows,showBlock,showNode,showRideTimes,showPoll,showAddGame,showGo,PUSH,pushPlan,pushSync,openPush,pushSupport,pushDataText,pushDataImport,llOdds,llObs,llObsAdd,llCalFor,CONF,confRun,confOpts,confCompare,confCardHTML,openLLEnter,endDay,resBuild,resHTML,resShow,resLoad,resLatest,RUN,runSave,runLoad,runClear,runResume,runState,runBox,runFind,AUTO,RT,autoCheck,autoReasons,autoReplan,autoDiff,rtRodeIt,rtAt,rtNow,openWhere,dpGameOpts,camera,controls,RF,rfCompact,rfStore,rfLoad,rfResid,rfCalibrate,rfEstimate,rfBacktest,rfUpdateToday,rfApplyDay,rfMul,rfCal,openRF,rfAfterUpdate,rfNoteUpdate,rfTick,rfBannerHTML,liveMatch,stRun,stHTML,stCalib,stModelDay,dpParseTP,dpApplyImport,scene,setGfx,LIGHT,sunDir,fwShows,fwSim:(n,dt)=>{for(let i=0;i<n;i++)updateFireworks(dt)},holdTime:t=>{G.holdT=t==null?null:t*60;if(t!=null)G.t=t*60},dpRun,dpRunDay,dpLegs,dpAllMust,getDPS:()=>DPS,dpStartOpts:S=>dpStartOpts(S),dpMakeGame,dpProgress,dpLoad,dpSave,openPlan,openDaySetup,prepDay,llFromPlan,llFresh,llBook,llNext,llRecs,llUse,llHeld,llTick,llPlanErrors,llSuggest,llLoadPlan,openLL,openRides,openPicks,LIVE,liveIngest,liveFor,curveAt,orlandoNow,livePoll,G,go,flyTo,setFollow,RIDE_BY,PARKS,camera,controls,openRide,closeSheet,rawWait,waitAt,dayFactor,holiday,hoursFor,applyHours,accessOpen,lastClose,renderer,dijkstra,NI,NODES,RESORTS,RIDES,LINES};
 requestAnimationFrame(frame);
 })();
 </script>
