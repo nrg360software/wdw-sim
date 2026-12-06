@@ -24,11 +24,13 @@ out.fc=await pg.evaluate(async()=>{const W=WDW;window.setOrl('2026-12-05T15:00:0
       for(let m=Math.ceil(P.open*60/15)*15;m<P.close*60;m+=15)a.push(m,Math.max(5,Math.round(0.6*W.curveAt(r,m+7))));rides[r.id]=a}return{pk:'AK',date,rides,n:100}});W.rfStore(c)}
   const fcAK=()=>{W.RF.cal={};W.prepDay('2026-12-18',1,null);return{pf:W.G.pf.AK,fc:W.G.pfFc.AK,act:!!W.RF.act.AK,mk:W.RF.act.MK}};
   W.FC_SRC='built';const a=fcAK();W.RF.tpm={};W.FC_SRC='tp';const bt=W.rfBacktest('AK'),tpm=W.tpMap('AK',W.orlandoNow().date),tpCut=bt.map(r=>r.cuts[1]).filter(c=>c&&c.tp!=null);
-  const tpRow=bt.find(r=>r.date==='2026-11-23');W.FC_SRC='built';const fsee=W.RIDES.find(r=>r.pk==='AK'&&r.kind!=='show'&&r.avg>=20);const wCal=W.curveAt(fsee,12*60);
+  const tpRow=bt.find(r=>r.date==='2026-11-23');W.FC_SRC='built';const r26=bt.find(r=>r.date==='2026-11-26'),r02=bt.find(r=>r.date==='2026-12-02');
+  W.RF.bt={AK:bt};W.openRF();const apLine=(document.getElementById('rfAP_AK')||{}).textContent||'';W.RF.bt=null;
+  const ap={line:apLine,n:W.rfAmPm(bt).n,hol26:r26.hol,hol02:r02.hol,ap02:r02.ap};const fsee=W.RIDES.find(r=>r.pk==='AK'&&r.kind!=='show'&&r.avg>=20);const wCal=W.curveAt(fsee,12*60);
   W.RF.fcOff=true;const off=fcAK();const wPlain=W.curveAt(fsee,12*60);W.RF.fcOff=false;
   for(const date of days.slice(0,days.length-W.RF_FC_MIN+1))localStorage.removeItem('wdwsim.hist.v1.AK.'+date);const few=fcAK();
   for(const date of days)localStorage.removeItem('wdwsim.hist.v1.AK.'+date);W.RF.cal={};window.setOrl('2026-11-22T18:05:00Z');
-  W.FC_SRC='tp';return{a,off,few,ratio:a.pf/a.fc,wCal,wPlain,tpm:{fit:tpm.fit,n:tpm.n,b:tpm.b},tpN:tpCut.length,tpRow:tpRow&&{tpL:tpRow.tpL,tpObs:tpRow.tpObs,tp:tpRow.cuts[1].tp}}});
+  W.FC_SRC='tp';return{ap,a,off,few,ratio:a.pf/a.fc,wCal,wPlain,tpm:{fit:tpm.fit,n:tpm.n,b:tpm.b},tpN:tpCut.length,tpRow:tpRow&&{tpL:tpRow.tpL,tpObs:tpRow.tpObs,tp:tpRow.cuts[1].tp}}});
 const F=out.fc;
 ck(F.a.act&&F.ratio>0.55&&F.ratio<0.75,'forecast day not calibrated '+JSON.stringify(F));
 ck(F.wCal<F.wPlain*0.8,'calibrated waits not lower '+JSON.stringify(F));
@@ -36,6 +38,14 @@ ck(!F.off.act&&Math.abs(F.off.pf-F.off.fc)<1e-9,'calibration not switchable '+JS
 ck(!F.few.act&&Math.abs(F.few.pf-F.few.fc)<1e-9,'calibrated with too few days '+JSON.stringify(F.few));
 ck(!F.a.mk,'MK calibrated without MK days');
 ck(F.tpm.fit&&F.tpm.n>=17&&F.tpN>=17&&F.tpRow&&F.tpRow.tpL===8&&F.tpRow.tpObs===7&&F.tpRow.tp>0,'Touring Plans backtest column / map fit '+JSON.stringify({tpm:F.tpm,n:F.tpN,row:F.tpRow}));
+// 7) morning vs afternoon correlation: per-day windows on recorded days, holiday split, Pearson r
+ck(/Morning vs afternoon/.test(F.ap.line)&&F.ap.n>=17&&F.ap.hol26===true&&F.ap.hol02===false&&F.ap.ap02&&F.ap.ap02.wAM>0&&F.ap.ap02.wPM>0,'morning/afternoon per-day windows '+JSON.stringify(F.ap));
+out.corr=await pg.evaluate(()=>{const W=WDW,mk=(a,b,ra,rb,hol)=>({hol,ap:{wAM:a,wPM:b,rAM:ra,rPM:rb}});
+  const D=[mk(10,12,0,0.1,false),mk(20,22,0.2,0.3,false),mk(30,35,0.1,0.2,false),mk(40,41,0.4,0.2,false),mk(50,70,0.5,0.6,true),mk(60,20,0,-0.2,true)];
+  return{perfect:W.rfCorr([1,2,3,4],[2,4,6,8]),neg:W.rfCorr([1,2,3,4],[8,6,4,2]),few:W.rfCorr([1,2,3],[1,2,3]),flat:W.rfCorr([1,1,1,1],[1,2,3,4]),A:W.rfAmPm(D)}});
+const R=out.corr;
+ck(Math.abs(R.perfect-1)<1e-9&&Math.abs(R.neg+1)<1e-9&&R.few===null&&R.flat===null,'rfCorr '+JSON.stringify(R));
+ck(R.A.n===6&&R.A.nOrd===4&&R.A.waitsOrd>0.99&&R.A.waits<R.A.waitsOrd&&R.A.vsFcOrd!=null,'rfAmPm '+JSON.stringify(R.A));
 // 6) Touring Plans forecast: stored data, per-park anchor, used by prepDay when chosen and available, built-in otherwise
 out.tp=await pg.evaluate(()=>{const W=WDW,r={};r.nPred=Object.keys(W.TP_DATA.pred).length;r.nObs=Object.keys(W.TP_DATA.obs).length;
   r.ak18=W.tpLevel('pred','AK','2026-12-18');r.mk23=W.tpLevel('obs','MK','2026-11-23');r.l5=W.crowdLevel(1.29,'MK');r.l1=W.crowdLevel(1,'MK');r.lak=W.crowdLevel(1,'AK');
