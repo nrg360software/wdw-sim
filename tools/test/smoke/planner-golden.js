@@ -5,7 +5,7 @@
 // Dec 5: MK rope (Wed Dec 9) is between Very Merry party nights, which the calendar now makes ×1.12 busier (recorded days: MK
 // ran ~5 levels busier between parties than on them; Touring Plans forecasts MK 6 that day). 708/708 → 725/786 on purpose.
 await pg.waitForTimeout(3000);
-return await pg.evaluate(()=>{const W=WDW,out=[];
+return await pg.evaluate(()=>{const W=WDW,out=[];W.FC_SRC='built'; // baselines measure the planner, not the forecast source (Dec 5)
  const base={'MK Dec20 11am pre|fast':963,'MK rope|fast':725,'EP Dec19|fast':817,'HS Dec21 noon|fast':1015,'AK Dec18|fast':742,'MK→EP hop|fast':1062,'MK Dec20 11am pre|bal':1012,'MK rope|bal':786,'EP Dec19|bal':817,'HS Dec21 noon|bal':1032,'AK Dec18|bal':742,'MK→EP hop|bal':1160},fail=[];
  const run=(name,date,pk,must,t,pre,mp,pace,legs,end)=>{W.prepDay(date,1,'pop');const L=W.llFresh();if(mp){L.mp=mp;(pre||[]).forEach((p,i)=>L.passes.push({id:'g'+i,rid:p[0],type:'mp',start:p[1],end:p[1]+60,st:'active',pre:true}))}
   const t0=performance.now();const r=W.dpRunDay({pk,must,ll:mp?'mine':'none',lunch:true,extras:false,pace,node:W.NI[pk+':front'],t,L,done:[],legs,end});

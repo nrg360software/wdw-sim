@@ -391,6 +391,7 @@ body.pvtabs-on:not(.shopen) #toasts,body.ntfopen #toasts{display:none}
     <div class="fld"><label for="selHotel">Your hotel</label><select id="selHotel"></select></div>
     <div class="fld"><label for="inDate">Park day</label><input type="date" id="inDate"><div class="fc" id="crowdFc"></div><div class="fc" id="rfFc"></div><div class="hrs" id="hoursFc"></div></div>
     <div class="fld"><label>Crowds</label><div class="seg" id="segCrowd"><button data-v="0.8">Lighter</button><button data-v="1" aria-pressed="true">As forecast</button><button data-v="1.2">Busier</button></div></div>
+    <div class="fld"><label>Forecast</label><div class="seg" id="segFcSrc"><button data-v="tp">Touring Plans</button><button data-v="built">Built-in</button></div></div>
     <div class="fld"><label>Start time</label><div class="seg" id="segTime"><button data-v="480" aria-pressed="true">Rope drop · 8:00</button><button data-v="660">Sleep in · 11:00</button><button data-now="1" data-v="660">Now · real time</button></div><div class="fc" id="rtFc"></div></div>
     <div class="fld"><label>Lightning Lane</label><button class="btn ll" id="bLLPlan" type="button">⚡ Plan Lightning Lanes</button><div class="fc" id="llSum"></div></div>
     <div class="fld"><label>Day plan</label><button class="btn pri" id="bDayPlan" type="button" style="background:rgba(255,201,77,.16);color:var(--gold);border-color:rgba(255,201,77,.55)">🗺 Plan my day</button><div class="fc" id="daySum"></div></div>
@@ -664,8 +665,33 @@ function dayFactor(pk,d){const D=CAL.dow[pk],mean=D.reduce((a,b)=>a+b,0)/7;retur
 // Crowd level 1–10 on Touring Plans' scale (Dec 5): wait multiplier per level vs level 5, geometric mean of the
 // Big Thunder / 7 Dwarfs / Test Track / Flight of Passage level-to-wait ranges. A factor maps to the nearest level in log terms.
 const CROWD_M=[0.51,0.73,0.85,0.91,1,1.10,1.21,1.36,1.54,1.87];
-function crowdLevel(f){if(!(f>0))return 1;let L=1;for(let i=1;i<10;i++)if(f>=Math.sqrt(CROWD_M[i-1]*CROWD_M[i]))L=i+1;return L}
-function crowdFactor(L){return CROWD_M[clamp(Math.round(L),1,10)-1]}
+// Per-park anchor (Dec 5): our factor at Touring Plans level 5. Our ×1.0 = 2026 Queue-Times yearly averages, which sits near TP level
+// 2–3 at MK/EPCOT/DHS. Median of ln(our recorded 10 AM–5 PM factor) − ln(CROWD_M[TP observed]) over Nov 17–Dec 4 (18 days/park).
+const CROWD_L5={MK:1.29,EP:1.38,HS:1.41,AK:0.99};
+function crowdLevel(f,pk){if(!(f>0))return 1;f/=(pk&&CROWD_L5[pk])||1;let L=1;for(let i=1;i<10;i++)if(f>=Math.sqrt(CROWD_M[i-1]*CROWD_M[i]))L=i+1;return L}
+function crowdFactor(L,pk){return CROWD_M[clamp(Math.round(L),1,10)-1]*((pk&&CROWD_L5[pk])||1)}
+// Touring Plans crowd calendar levels Nick gave us (Dec 5, 2026): [overall, MK, EPCOT, DHS, DAK]. pred = their forecast,
+// obs = the level they observed afterwards. Forecasts Dec 5–22 unchanged as of Dec 5; Nick re-checks ~Dec 15.
+const TP_DATA={pred:{
+ '2026-11-11':[4,8,2,3,2],'2026-11-12':[3,2,3,4,2],'2026-11-13':[4,3,4,4,4],'2026-11-14':[4,5,5,3,4],'2026-11-15':[4,3,4,3,4],'2026-11-16':[4,6,4,2,3],
+ '2026-11-17':[2,3,2,2,2],'2026-11-18':[3,4,2,2,2],'2026-11-19':[2,2,2,2,2],'2026-11-20':[3,2,2,2,4],'2026-11-21':[4,3,4,3,4],'2026-11-22':[5,5,4,6,6],
+ '2026-11-23':[6,7,5,5,8],'2026-11-24':[6,3,4,8,8],'2026-11-25':[5,3,4,8,6],'2026-11-26':[5,7,3,3,5],'2026-11-27':[5,3,6,5,6],'2026-11-28':[4,5,3,4,4],
+ '2026-11-29':[3,2,2,3,4],'2026-11-30':[4,6,3,2,5],'2026-12-01':[2,2,3,3,1],'2026-12-02':[4,6,3,3,2],'2026-12-03':[3,2,4,3,2],'2026-12-04':[4,3,4,3,5],
+ '2026-12-05':[4,5,4,3,5],'2026-12-06':[3,2,2,3,4],'2026-12-07':[4,6,3,3,4],'2026-12-08':[3,3,3,3,3],'2026-12-09':[3,6,2,2,2],'2026-12-10':[3,2,3,3,2],
+ '2026-12-11':[4,3,5,4,5],'2026-12-12':[5,6,6,4,4],'2026-12-13':[4,3,3,5,4],'2026-12-14':[4,6,2,4,3],'2026-12-15':[2,2,2,3,2],'2026-12-16':[3,6,2,2,2],
+ '2026-12-17':[3,2,3,3,3],'2026-12-18':[4,2,3,4,5],'2026-12-19':[5,6,4,3,5],'2026-12-20':[5,3,3,7,5],'2026-12-21':[6,7,6,4,8],'2026-12-22':[6,6,4,6,7]},
+ obs:{
+ '2026-11-11':[4,3,5,4,5],'2026-11-12':[3,2,4,3,2],'2026-11-13':[4,3,4,5,3],'2026-11-14':[5,6,4,4,4],'2026-11-15':[2,2,2,3,3],'2026-11-16':[4,6,3,2,2],
+ '2026-11-17':[2,2,2,2,1],'2026-11-18':[3,4,1,2,1],'2026-11-19':[2,1,2,3,1],'2026-11-20':[1,1,1,2,1],'2026-11-21':[3,4,4,2,3],'2026-11-22':[6,7,2,6,4],
+ '2026-11-23':[7,9,5,6,7],'2026-11-24':[5,4,4,8,6],'2026-11-25':[2,1,1,3,1],'2026-11-26':[5,7,2,3,3],'2026-11-27':[3,2,4,4,3],'2026-11-28':[3,5,1,1,2],
+ '2026-11-29':[2,2,3,2,2],'2026-11-30':[3,4,2,2,1],'2026-12-01':[1,1,1,1,1],'2026-12-02':[4,7,2,2,1],'2026-12-03':[2,2,3,2,2],'2026-12-04':[3,2,4,5,3]}};
+const TP_COL={MK:1,EP:2,HS:3,AK:4};
+function tpLevel(kind,pk,date){const r=TP_DATA[kind][date];return r?r[TP_COL[pk]]:null}
+// Forecast source: Touring Plans (default) or the built-in calendar. Touring Plans' level → our wait factor:
+// ln f = a + b·ln CROWD_M[level], fitted from recorded days (whole-day factor vs their forecast level; leave-one-out in the test),
+// falling back to the Dec 5 fit on 18 days/park. tau = spread of real days around it (the crowd read's prior).
+const TP_MAP0={MK:{a:0.221,b:1.487,tau:0.179},EP:{a:0.272,b:1.088,tau:0.12},HS:{a:0.209,b:0.807,tau:0.185},AK:{a:-0.236,b:1.249,tau:0.269}};
+var FC_SRC=(()=>{try{return localStorage.getItem('wdwsim.fcsrc')||'tp'}catch(e){return 'tp'}})();
 // Party-night crowd effect (Dec 5, from recorded days and Touring Plans): MK is light on Very Merry / Not-So-Scary party days
 // and busier on the regular days between them; Jollywood Nights don't change Hollywood Studios' daytime crowds.
 const PARTY_ADJ={on:0.75,between:1.12};
@@ -1072,7 +1098,7 @@ showLoad();
 // The day effect gets a Bayesian update (prior sd tau, noise se per ride-hour), so the read firms up as hours come in.
 const HIST_URL=LIVE_URL?LIVE_URL.replace(/\/waits$/,'/history'):'';
 const RF_FIRST='2026-11-17',RF_DAYS=21,RF_VER=1,RF_GAP=2500;
-const RF={off:false,est:{},act:{},cal:{},res:{},q:[],qBusy:false,nextToday:0,todayFails:0,told:{},bt:null};
+const RF={off:false,est:{},act:{},cal:{},res:{},q:[],qBusy:false,nextToday:0,todayFails:0,told:{},bt:null,tpm:{},src:{}};
 const RF_TZ=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 function rfMin(ts){const p=RF_TZ.formatToParts(new Date(ts*1000));let h=0,m=0;for(const x of p){if(x.type==='hour')h=+x.value%24;if(x.type==='minute')m=+x.value}return h*60+m}
 function rfKey(pk,date){return 'wdwsim.hist.v'+RF_VER+'.'+pk+'.'+date}
@@ -1124,22 +1150,35 @@ function rfPast(pk,today){const out=[];for(let i=1;i<=RF_DAYS;i++){const d=rfAdd
 function rfCal(pk,today,leaveOut){const id=pk+'|'+today+'|'+(leaveOut||'');const past=rfPast(pk,today).filter(c=>c.date!==leaveOut);const sig=past.map(c=>c.date).join(',');
   if(RF.cal[id]&&RF.cal[id].sig===sig)return RF.cal[id];const cal=rfCalibrate(past.map(rfResid));cal.sig=sig;RF.cal[id]=cal;return cal}
 // Today's read for one park from its compact recorded day
-function rfUpdateToday(pk,c){const today=orlandoNow().date;if(c.date!==today)return;const S=rfResid(c),cal=rfCal(pk,today);
-  const e=rfEstimate(S,cal,Infinity);e.date=today;e.cal=cal;e.pf0=S.pf0;e.lvl0=crowdLevel(S.pf0);const f=S.pf0*Math.exp(e.L);
-  e.lvl=crowdLevel(f);e.lo=crowdLevel(f*Math.exp(-1.28*e.sd));e.hi=crowdLevel(f*Math.exp(1.28*e.sd));e.ratio=Math.exp(e.L);
+function rfUpdateToday(pk,c){const today=orlandoNow().date;if(c.date!==today)return;const S=rfResid(c),cal0=rfCal(pk,today),pr=rfPrior(pk,today,S.pf0,cal0),cal=pr&&pr.src==='tp'?rfCalWith(cal0,pr):cal0;
+  const e=rfEstimate(S,cal,Infinity);e.date=today;e.cal=cal;e.src=pr&&pr.src;e.pf0=S.pf0;e.lvl0=crowdLevel(S.pf0*Math.exp(pr&&pr.src==='tp'?pr.G:0),pk);const f=S.pf0*Math.exp(e.L);
+  e.lvl=crowdLevel(f,pk);e.lo=crowdLevel(f*Math.exp(-1.28*e.sd),pk);e.hi=crowdLevel(f*Math.exp(1.28*e.sd),pk);e.ratio=Math.exp(e.L);
   const dev={};for(const x of S.rows){const y=x[3]-cal.G-(cal.s[x[2]]||0)-(cal.b[x[0]]||0);(dev[x[0]]=dev[x[0]]||[]).push(y)}
   e.rides=Object.entries(dev).map(([rid,a])=>[rid,Math.exp(a.reduce((p,q)=>p+q,0)/a.length)]).sort((a,b)=>b[1]-a[1]);e.at=Date.now();RF.est[pk]=e}
 // Apply today's reads to the game: park factor = forecast × read; curveAt adds the calibrated hour shape and ride bias
 function rfApplyDay(){if(RF.off)return;const today=orlandoNow().date;let ch=false;
   for(const pk in PARKS){const e=RF.est[pk],on=!!(e&&G.date===today&&e.date===today),fc=G.pfFc&&G.pfFc[pk];if(!fc)continue;
     if(on){G.pf[pk]=clamp(fc/(G.pfMult||1)*Math.exp(e.L)*(e.units>=4?1:(G.pfMult||1)),0.5,2.2);RF.act[pk]=e.cal;ch=true}
-    else{const cal=rfFcCal(pk);if(cal){G.pf[pk]=clamp(fc*Math.exp(cal.G),0.5,2.2);RF.act[pk]=cal;ch=true}else{if(RF.act[pk])ch=true;G.pf[pk]=fc;RF.act[pk]=null}}}
+    else{const cal=rfFcCal(pk),pr=rfPrior(pk,G.date,fc/(G.pfMult||1),cal);RF.src[pk]=pr&&pr.src;if(pr&&pr.src){G.pf[pk]=clamp(fc*Math.exp(pr.G),0.5,2.2);RF.act[pk]=cal;ch=true}else{if(RF.act[pk])ch=true;G.pf[pk]=fc;RF.act[pk]=null}}}
   if(ch){G.crowd=Object.values(G.pf).reduce((a,b)=>a+b,0)/4;DPW={}}}
 // Forecast days (and today before a read exists) use the calibration from recorded days once there are enough of them:
 // calendar bias G, hour shape s[k], ride bias b. Leave-one-out on 18 days/park (Dec 5) beat the plain forecast in every park.
 const RF_FC_MIN=8;
 function rfFcCal(pk){if(RF.off||RF.fcOff)return null;let cal=null;try{cal=rfCal(pk,orlandoNow().date)}catch(e){return null}return cal&&cal.n>=RF_FC_MIN?cal:null}
-function rfFcMul(pk){const c=rfFcCal(pk);return c?Math.exp(c.G):1}
+// Prior for a park-day, as a log factor vs the plain built-in forecast `base` (no Lighter/Busier): Touring Plans' level when
+// the source is Touring Plans and we have one for that date, else the calibration's calendar bias. tau = its day-to-day spread.
+function tpMap(pk,today,leaveOut){const id=pk+'|'+today+'|'+(leaveOut||''),past=rfPast(pk,today).filter(c=>c.date!==leaveOut&&tpLevel('pred',pk,c.date)),sig=past.map(c=>c.date).join(',');
+  if(RF.tpm[id]&&RF.tpm[id].sig===sig)return RF.tpm[id];const P=[];for(const c of past){const S=rfResid(c);if(S.rows.length<40)continue;P.push([Math.log(CROWD_M[tpLevel('pred',pk,c.date)-1]),Math.log(S.pf0)+rfWMean(S.rows,x=>x[3])])}
+  let m=Object.assign({n:P.length,fit:false},TP_MAP0[pk]);
+  if(P.length>=8){const mx=P.reduce((a,p)=>a+p[0],0)/P.length,my=P.reduce((a,p)=>a+p[1],0)/P.length,sxx=P.reduce((a,p)=>a+(p[0]-mx)**2,0);
+    if(sxx>0.02){const b=clamp(P.reduce((a,p)=>a+(p[0]-mx)*(p[1]-my),0)/sxx,0.3,1.8),a=my-b*mx,r=P.reduce((q,p)=>q+(p[1]-a-b*p[0])**2,0);m={a,b,tau:clamp(Math.sqrt(r/Math.max(1,P.length-2)),0.12,0.45),n:P.length,fit:true}}}
+  m.sig=sig;RF.tpm[id]=m;return m}
+function tpFactor(pk,L,today,leaveOut){const m=tpMap(pk,today,leaveOut);return{f:Math.exp(m.a+m.b*Math.log(CROWD_M[clamp(L,1,10)-1])),tau:m.tau}}
+function rfPrior(pk,date,base,cal,leaveOut){if(RF.off||!(base>0))return null;const L=FC_SRC==='tp'&&tpLevel('pred',pk,date);
+  if(L){let t;try{t=tpFactor(pk,L,orlandoNow().date,leaveOut)}catch(e){t=null}if(t)return{G:Math.log(t.f/base),tau:t.tau,src:'tp',level:L}}
+  return cal?{G:cal.G,tau:cal.tau,src:cal.n>=RF_FC_MIN?'cal':null}:null}
+function rfCalWith(cal,pr){return Object.assign({},cal,{G:pr.G,tau:pr.tau})}
+function rfFcMul(pk,date){const d=parseDay(date);if(!d)return 1;const base=clamp(fcFactor(pk,d),0.6,1.7),pr=rfPrior(pk,date,base,rfFcCal(pk));return pr&&pr.src?Math.exp(pr.G):1}
 function rfFcN(){let n=0;for(const pk in PARKS){const c=rfFcCal(pk);if(c)n=Math.max(n,c.n)}return n}
 function rfMul(r,t){const cal=RF.act[r.pk];if(!cal||RF.off)return 1;const k=Math.floor((t-PARKS[r.pk].open*60)/60);return rfMulRaw(cal,r.id,k)}
 async function rfFetch(pk,date){const res=await fetch(HIST_URL+'?park='+pk+'&date='+date,{cache:date===orlandoNow().date?'no-cache':'default'});if(!res.ok)throw new Error('HTTP '+res.status);const d=await res.json();if(!d||!Array.isArray(d.snaps))throw new Error('bad data');return rfCompact(d)}
@@ -1169,11 +1208,15 @@ function rfNoteUpdate(){const el=document.getElementById('rfFc');if(!el)return;i
 function rfBannerHTML(pk){const e=RF.est[pk];if(!e||!e.units||e.date!==G.date)return '';return `<p class="note" style="margin:4px 0">Crowd read ${fmtClock(e.from)}–${fmtClock(e.to)}: <b>${rfWord(e)}</b> · ${e.lvl} of 10 (forecast ${e.lvl0}${e.lo!==e.hi?`, likely ${e.lo}–${e.hi}`:''}) · waits ahead adjusted <button class="lnk" data-rf="1" type="button">details ›</button></p>`}
 // Backtest: for each recorded day, calibrate on the other days, read the day at open+1/2/3 h, score the rest of the day
 function rfBacktest(pk){const today=orlandoNow().date,past=rfPast(pk,today),out=[];
-  for(const c of past){const S=rfResid(c);if(S.rows.length<40)continue;const cal=rfCal(pk,today,c.date),row={date:c.date,cuts:[]};
+  for(const c of past){const S=rfResid(c);if(S.rows.length<40)continue;const cal=rfCal(pk,today,c.date),row={date:c.date,cuts:[]},tpL=tpLevel('pred',pk,c.date);
     for(const h of [1,2,3]){const cut=S.open+h*60,e=rfEstimate(S,cal,cut);let w=0,a=0,b=0,d=0,n=0;
       for(const x of S.rows){if(x[1]<cut+30)continue;const m=rfMulRaw(cal,x[0],x[2]),ob=x[6],cv=x[5];w+=x[4];n++;a+=x[4]*Math.abs(cv-ob);b+=x[4]*Math.abs(cv*Math.exp(cal.G)*m-ob);d+=x[4]*Math.abs(cv*Math.exp(e.L)*m-ob)}
-      if(n)row.cuts.push({cut,plain:a/w,calib:b/w,read:d/w,lvl:crowdLevel(S.pf0*Math.exp(e.L)),units:e.units})}
-    row.lvl0=crowdLevel(S.pf0);row.actual=crowdLevel(S.pf0*Math.exp(rfWMean(S.rows,x=>x[3])-0));row.n=cal.n;out.push(row)}
+      if(n)row.cuts.push({cut,plain:a/w,calib:b/w,read:d/w,lvl:crowdLevel(S.pf0*Math.exp(e.L),pk),units:e.units})
+      if(n&&tpL){const t=tpFactor(pk,tpL,today,c.date),mu=Math.log(t.f/S.pf0),e2=rfEstimate(S,rfCalWith(cal,{G:mu,tau:t.tau}),cut);let q=0,r=0;
+        for(const x of S.rows){if(x[1]<cut+30)continue;const m=rfMulRaw(cal,x[0],x[2]),ob=x[6],cv=x[5];q+=x[4]*Math.abs(cv*Math.exp(mu)*m-ob);r+=x[4]*Math.abs(cv*Math.exp(e2.L)*m-ob)}
+        Object.assign(row.cuts[row.cuts.length-1],{tp:q/w,rtp:r/w})}}
+    row.lvl0=crowdLevel(S.pf0,pk);row.actual=crowdLevel(S.pf0*Math.exp(rfWMean(S.rows,x=>x[3])-0),pk);row.n=cal.n;row.tpL=tpL;row.tpObs=tpLevel('obs',pk,c.date);
+    row.obs10=crowdLevel(S.pf0*Math.exp(rfWMean(S.rows.filter(x=>x[1]>=600&&x[1]<1020),x=>x[3])),pk);out.push(row)}
   return out}
 function rfBTHTML(pk){const B=RF.bt&&RF.bt[pk];if(!B)return '';if(!B.length)return `<p class="note">No recorded ${PARKS[pk].short} days on this phone yet.</p>`;
   const avg=i=>{const c=B.map(r=>r.cuts[i]).filter(Boolean);if(!c.length)return null;const s=k=>c.reduce((p,q)=>p+q[k],0)/c.length;return{plain:s('plain'),calib:s('calib'),read:s('read')}};
@@ -1181,6 +1224,8 @@ function rfBTHTML(pk){const B=RF.bt&&RF.bt[pk];if(!B)return '';if(!B.length)retu
   let h=`<table class="rft"><tr><th>Day</th><th>Fc</th><th>Real</th><th>+1h</th><th>+2h</th><th>+3h</th></tr>`;
   for(const r of B)h+=`<tr><td>${r.date.slice(5)}</td><td>${r.lvl0}</td><td>${r.actual}</td>${[0,1,2].map(i=>`<td>${cell(r.cuts[i])}${r.cuts[i]?`<br><small>read ${r.cuts[i].lvl}</small>`:''}</td>`).join('')}</tr>`;
   const A=[0,1,2].map(avg);h+=`<tr><td colspan="3"><b>Average</b></td>${A.map(a=>`<td><b>${a?Math.round(a.read):'—'}</b>${a?`<small> vs ${Math.round(a.plain)}</small>`:''}</td>`).join('')}</tr></table>`;
+  const T=B.map(r=>r.cuts[1]).filter(c=>c&&c.tp!=null);if(T.length){const m=k=>(T.reduce((p,q)=>p+q[k],0)/T.length).toFixed(1);
+    h+=`<p class="note" id="rfTP_${pk}"><b>Forecast source, 2 h in</b> (${T.length} days with a Touring Plans level): Touring Plans <b>${m('tp')}</b> (read ${m('rtp')}) · built-in tuned <b>${m('calib')}</b> (read ${m('read')}) · built-in plain ${m('plain')} min off.</p>`}
   return h+`<p class="note">Minutes off, per ride reading, for the rest of the day after reading the first 1, 2 or 3 hours: <b>crowd read</b> vs <small>plain forecast</small>. Each day is calibrated on the other recorded days only (${B[0].n} so far), so the test is fair; it gets better as days pile up. Fc = forecast level, Real = level the whole day turned out at.</p>`}
 function openRF(){const today=orlandoNow().date,want=G.started?G.date:(inDate&&inDate.value),isToday=want===today;let h=`<h2>Crowd read</h2><p class="note">Plans assume the forecast crowd level. On the day, the game compares each park's recorded waits since opening with what that level predicts (after correcting for how our curves differ from past recorded days) and re-estimates the level. Waits for the rest of the day, Lightning Lane sell-outs and plans follow the read. Data: recorded every 5 min from Queue-Times.com.</p>`;
   for(const pk of Object.keys(PARKS)){const e=RF.est[pk];h+=`<h3>${PARKS[pk].name||PARKS[pk].short}</h3>`;
@@ -3848,7 +3893,7 @@ function llSumUpdate(){const pl=llLoadPlan(llSetupDate()),bits=[];const fm=k=>`$
   const sp=(pl.sp||[]).filter(Boolean);if(sp.length)bits.push('Single Pass: '+sp.map(fm).join(', '));if(pl.prem)bits.push(`Premier ${PARKS[pl.prem].short}`);
   $('#llSum').innerHTML=bits.length?bits.join('<br>'):'No passes yet. Plan them here or buy during the day.'}
 function openLLSetup(){LLP=llLoadPlan(llSetupDate());prepDay(llSetupDate(),+$('#segCrowd [aria-pressed="true"]').dataset.v,selH.value);renderLLSetup();$('#llsetup').hidden=false;$('#llsetup').scrollTop=0}
-function renderLLSetup(){const d=parseDay(llSetupDate())||new Date(),HR=hoursFor(d),mult=+$('#segCrowd [aria-pressed="true"]').dataset.v,f=k=>fcFactor(k,d)*mult*rfFcMul(k),P=LLP;
+function renderLLSetup(){const d=parseDay(llSetupDate())||new Date(),HR=hoursFor(d),mult=+$('#segCrowd [aria-pressed="true"]').dataset.v,f=k=>fcFactor(k,d)*mult*rfFcMul(k,llSetupDate()),P=LLP;
   P.picks=P.picks||[];P.sp=P.sp||[];
   const timeOpts=(pk,sel)=>{const H=HR.parks[pk];let o='';for(let s=Math.round(H.open*60);s<=H.close*60-LL_WIN;s+=5)o+=`<option value="${s}"${s===sel?' selected':''}>${fmtClock(s)}</option>`;return o};
   const parkSeg=(key,cur)=>`<div class="seg" data-k="${key}"><button data-v="" aria-pressed="${!cur}">None</button>${['MK','EP','HS','AK'].map(k=>`<button data-v="${k}" aria-pressed="${cur===k}">${PARKS[k].short}</button>`).join('')}</div>`;
@@ -4796,11 +4841,11 @@ function confCardHTML(){const P=G.plan;if(!CONF||!CONF.on||!P||!P.res.nMust)retu
 const selH=$('#selHotel');RESORTS.forEach(h=>{const o=document.createElement('option');o.value=h.id;o.textContent=h.name;selH.appendChild(o)});selH.value='pop';
 function segPick(id,cb){const el=$(id);el.querySelectorAll('button').forEach(b=>b.onclick=()=>{el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');cb&&cb(b)})}
 const inDate=$('#inDate');inDate.value=ymd(new Date());
-function showForecast(){liveNoteUpdate();livePoll(false);rfNoteUpdate();rfTick(false);const d=parseDay(inDate.value);if(!d){$('#crowdFc').textContent='';$('#hoursFc').textContent='';return}showHours(d);const hol=holiday(d)[1];const mult=+$('#segCrowd [aria-pressed="true"]').dataset.v;$('#crowdFc').innerHTML=`Crowd forecast (1–10): `+['MK','EP','HS','AK'].map(k=>`${PARKS[k].short} <b>${crowdLevel(fcFactor(k,d)*mult*rfFcMul(k))}</b>`).join(' · ')+(hol?` · ${hol}`:'')+(rfFcN()?` <small>(tuned on ${rfFcN()} recorded days)</small>`:'')}
+function showForecast(){liveNoteUpdate();livePoll(false);rfNoteUpdate();rfTick(false);const d=parseDay(inDate.value);if(!d){$('#crowdFc').textContent='';$('#hoursFc').textContent='';return}showHours(d);const hol=holiday(d)[1];const mult=+$('#segCrowd [aria-pressed="true"]').dataset.v;$('#crowdFc').innerHTML=`Crowd forecast (1–10): `+['MK','EP','HS','AK'].map(k=>`${PARKS[k].short} <b>${crowdLevel(fcFactor(k,d)*mult*rfFcMul(k,inDate.value),k)}</b>`).join(' · ')+(hol?` · ${hol}`:'')+(FC_SRC==='tp'&&tpLevel('pred','MK',inDate.value)?` <small>(Touring Plans forecast)</small>`:rfFcN()?` <small>(tuned on ${rfFcN()} recorded days)</small>`:'')}
 function showHours(d){const HR=hoursFor(d),deluxe=DELUXE.has(selH.value);const ks=['MK','EP','HS','AK'];let html=ks.map(k=>{const P=HR.parks[k];return `${PARKS[k].short} <b>${hh(P.open)}–${hh(P.close)}</b>`}).join(' · ');html+=`<br>Early Entry 30 min before opening at every park for Disney hotel guests.`;ks.forEach(k=>{const P=HR.parks[k];if(P.party)html+=`<br><span class="ev">${P.party}: ${PARKS[k].short} closes ${hh(P.close)} to day guests.</span>`;if(P.eeh)html+=`<br><span class="eeh">Extended Evening Hours: ${PARKS[k].short} ${hh(P.eeh.from)}–${hh(P.eeh.to)} ${deluxe?'(your hotel qualifies)':'(deluxe hotels only)'}</span>`});if(HR.estimated)html+=`<br><i>Hours estimated from the usual pattern.</i>`;$('#hoursFc').innerHTML=html;const first=Math.min(...['MK','EP','HS'].map(k=>HR.parks[k].ee));const rd=Math.round(clamp(first-0.75,7,9)*4)*15;const b=$('#segTime button');b.dataset.v=rd;b.textContent='Rope drop · '+fmtClock(rd).replace(' AM','')}
 selH.addEventListener('change',showForecast);
 inDate.addEventListener('change',()=>{showForecast();llSumUpdate();daySumUpdate()});inDate.addEventListener('input',()=>{showForecast();llSumUpdate();daySumUpdate()});
-document.querySelectorAll('#segGfx button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===GQL?'true':'false'));segPick('#segGfx',()=>setGfx($('#segGfx [aria-pressed="true"]').dataset.v));segPick('#segCrowd',showForecast);segPick('#segTime');showForecast();llSumUpdate();daySumUpdate();
+document.querySelectorAll('#segGfx button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===GQL?'true':'false'));segPick('#segGfx',()=>setGfx($('#segGfx [aria-pressed="true"]').dataset.v));segPick('#segCrowd',showForecast);document.querySelectorAll('#segFcSrc button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===FC_SRC?'true':'false'));segPick('#segFcSrc',b=>{FC_SRC=b.dataset.v;try{localStorage.setItem('wdwsim.fcsrc',FC_SRC)}catch(e){}RF.tpm={};showForecast()});segPick('#segTime');showForecast();llSumUpdate();daySumUpdate();
 segPick('#speedSeg',b=>{G.speed=+b.dataset.s});
 $('#segTime [data-now]').addEventListener('click',rtPick);$('#segTime').addEventListener('click',()=>setTimeout(rtStartLabel,0));rtStartLabel();setInterval(()=>{if(!G.started)rtStartLabel()},20000);
 $('#rtDone').onclick=()=>{const p=stepPrimary();if(p){p.fn();stepsRefresh()}};$('#rtRode').onclick=()=>{rtRodeIt();stepsRefresh()};$('#rtSteps').onclick=()=>openSteps();$('#status').onclick=()=>{if(!G.started||G.over)return;if(G.segs)openSteps();else openPlan()};$('#rtWhere').onclick=()=>openWhere(currentPark());rtStartUI();
@@ -5289,7 +5334,7 @@ function tick(now){const pv=PV.on;if(pv&&(G.real||!G.started||G.over)&&now-PV.ti
     camStep(now);controls.update();skyDome.position.copy(camera.position);renderFrame();updateLabels()}
   if(G.started){updateHUD();runTick();try{pushTick()}catch(e){}try{confTick()}catch(e){}if(pv)pvRefresh(false)}
 }
-window.WDW={DBG,crowdLevel,crowdFactor,partyAdj,fcFactor,rfFcCal,rfFcMul,RF_FC_MIN,PARTY_ADJ,XMAS_RAMP,rfSandbox,dbgText,bindAll,PIN,pinPage,PV,NTF,toast:(t,d)=>toast(t,d),openNtf:()=>openNtf(),dpStartBlk:p=>dpStartBlk(p),effectiveStart:()=>effectiveStart(),actDone:()=>actDone(),awayOf:(n,p)=>awayOf(n,p),dpGameOpts:(S,x)=>dpGameOpts(S,x),openEditPlan:c=>openEditPlan(c),pvRefresh:f=>pvRefresh(f),planViewHTML:()=>planViewHTML(),pvLockItems:()=>pvLockItems(),dinGrace:()=>dinGrace(),llTask:()=>llTask(),LLT,llUse:r=>llUse(r),openEndDay:()=>openEndDay(),pvTab:k=>pvTab(k),showTick:()=>{showClock=0;showTick(1)},showHeldAll,setView:v=>setView(v),openSteps:()=>openSteps(),openDoing:()=>openDoing(),testReset:()=>{DPV={edit:false};FIX.open=false;closeSheet()},cdList:()=>cdList(),cdRender:()=>{CD.html='';cdRender()},CD,planTo,autoUndo,nowModel:()=>NOWC.m,nowTarget,nowTap,openFix:()=>openFix(),stepsRefresh:()=>stepsRefresh(),dpvEdit:()=>{DPV.edit=true;DPV.S=null},SHOWS,showIngest,showsFor,showEventsReal,openShows,showBlock,showNode,showRideTimes,showPoll,showAddGame,showGo,PUSH,pushPlan,pushSync,openPush,pushSupport,pushDataText,pushDataImport,llOdds,llObs,llObsAdd,llCalFor,CONF,confRun,confOpts,confCompare,confCardHTML,openLLEnter,endDay,resBuild,resHTML,resShow,resLoad,resLatest,RUN,runSave,runLoad,runClear,runResume,runState,runBox,runFind,AUTO,RT,autoCheck,autoReasons,autoReplan,autoDiff,rtRodeIt,rtAt,rtNow,openWhere,dpGameOpts,camera,controls,RF,rfCompact,rfStore,rfLoad,rfResid,rfCalibrate,rfEstimate,rfBacktest,rfUpdateToday,rfApplyDay,rfMul,rfCal,openRF,rfAfterUpdate,rfNoteUpdate,rfTick,rfBannerHTML,liveMatch,stRun,stHTML,stCalib,stModelDay,dpParseTP,dpApplyImport,scene,setGfx,LIGHT,sunDir,fwShows,fwSim:(n,dt)=>{for(let i=0;i<n;i++)updateFireworks(dt)},holdTime:t=>{G.holdT=t==null?null:t*60;if(t!=null)G.t=t*60},dpRun,dpRunDay,dpLegs,dpAllMust,getDPS:()=>DPS,dpStartOpts:S=>dpStartOpts(S),dpMakeGame,dpProgress,dpLoad,dpSave,openPlan,openDaySetup,prepDay,llFromPlan,llFresh,llBook,llNext,llRecs,llUse,llHeld,llTick,llPlanErrors,llSuggest,llLoadPlan,openLL,openRides,openPicks,LIVE,liveIngest,liveFor,curveAt,orlandoNow,livePoll,G,go,flyTo,setFollow,RIDE_BY,PARKS,camera,controls,openRide,closeSheet,rawWait,waitAt,dayFactor,holiday,hoursFor,applyHours,accessOpen,lastClose,renderer,dijkstra,NI,NODES,RESORTS,RIDES,LINES};
+window.WDW={DBG,TP_DATA,TP_MAP0,CROWD_L5,tpLevel,tpMap,tpFactor,rfPrior,get FC_SRC(){return FC_SRC},set FC_SRC(v){FC_SRC=v},crowdLevel,crowdFactor,partyAdj,fcFactor,rfFcCal,rfFcMul,RF_FC_MIN,PARTY_ADJ,XMAS_RAMP,rfSandbox,dbgText,bindAll,PIN,pinPage,PV,NTF,toast:(t,d)=>toast(t,d),openNtf:()=>openNtf(),dpStartBlk:p=>dpStartBlk(p),effectiveStart:()=>effectiveStart(),actDone:()=>actDone(),awayOf:(n,p)=>awayOf(n,p),dpGameOpts:(S,x)=>dpGameOpts(S,x),openEditPlan:c=>openEditPlan(c),pvRefresh:f=>pvRefresh(f),planViewHTML:()=>planViewHTML(),pvLockItems:()=>pvLockItems(),dinGrace:()=>dinGrace(),llTask:()=>llTask(),LLT,llUse:r=>llUse(r),openEndDay:()=>openEndDay(),pvTab:k=>pvTab(k),showTick:()=>{showClock=0;showTick(1)},showHeldAll,setView:v=>setView(v),openSteps:()=>openSteps(),openDoing:()=>openDoing(),testReset:()=>{DPV={edit:false};FIX.open=false;closeSheet()},cdList:()=>cdList(),cdRender:()=>{CD.html='';cdRender()},CD,planTo,autoUndo,nowModel:()=>NOWC.m,nowTarget,nowTap,openFix:()=>openFix(),stepsRefresh:()=>stepsRefresh(),dpvEdit:()=>{DPV.edit=true;DPV.S=null},SHOWS,showIngest,showsFor,showEventsReal,openShows,showBlock,showNode,showRideTimes,showPoll,showAddGame,showGo,PUSH,pushPlan,pushSync,openPush,pushSupport,pushDataText,pushDataImport,llOdds,llObs,llObsAdd,llCalFor,CONF,confRun,confOpts,confCompare,confCardHTML,openLLEnter,endDay,resBuild,resHTML,resShow,resLoad,resLatest,RUN,runSave,runLoad,runClear,runResume,runState,runBox,runFind,AUTO,RT,autoCheck,autoReasons,autoReplan,autoDiff,rtRodeIt,rtAt,rtNow,openWhere,dpGameOpts,camera,controls,RF,rfCompact,rfStore,rfLoad,rfResid,rfCalibrate,rfEstimate,rfBacktest,rfUpdateToday,rfApplyDay,rfMul,rfCal,openRF,rfAfterUpdate,rfNoteUpdate,rfTick,rfBannerHTML,liveMatch,stRun,stHTML,stCalib,stModelDay,dpParseTP,dpApplyImport,scene,setGfx,LIGHT,sunDir,fwShows,fwSim:(n,dt)=>{for(let i=0;i<n;i++)updateFireworks(dt)},holdTime:t=>{G.holdT=t==null?null:t*60;if(t!=null)G.t=t*60},dpRun,dpRunDay,dpLegs,dpAllMust,getDPS:()=>DPS,dpStartOpts:S=>dpStartOpts(S),dpMakeGame,dpProgress,dpLoad,dpSave,openPlan,openDaySetup,prepDay,llFromPlan,llFresh,llBook,llNext,llRecs,llUse,llHeld,llTick,llPlanErrors,llSuggest,llLoadPlan,openLL,openRides,openPicks,LIVE,liveIngest,liveFor,curveAt,orlandoNow,livePoll,G,go,flyTo,setFollow,RIDE_BY,PARKS,camera,controls,openRide,closeSheet,rawWait,waitAt,dayFactor,holiday,hoursFor,applyHours,accessOpen,lastClose,renderer,dijkstra,NI,NODES,RESORTS,RIDES,LINES};
 requestAnimationFrame(frame);
 })();
 </script>
