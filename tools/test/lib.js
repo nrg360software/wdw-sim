@@ -110,7 +110,7 @@ async function parkAudit(pg, pk, o = {}) {
       ['eat shop', V + "WDW.openDoing();if(document.getElementById('sheet').hidden)WDW.openDoing()", '#sheet', {}],
       ...(view === 'map' ? [['plan', V + 'WDW.openPlan()', '#sheet', {}]] : []),
       ['plan editor', V + 'WDW.dpvEdit();WDW.openPlan()', '#sheet', {}],
-      ...(view === 'plan' ? [['edit plan', V + 'WDW.openEditPlan()', '#sheet', {}]] : []),
+      ...(view === 'plan' ? [['edit plan', V + 'WDW.openEditPlan()', '#sheet', {}], ['crowd waits', V + 'WDW.openCrowd()', '#sheet', {}], ['plan vs actual', V + 'WDW.openPVA()', '#sheet', {}], ['more', V + 'WDW.openMore()', '#sheet', {}]] : []),
       ['rides', V + `WDW.openRides('${pk}')`, '#sheet', {}],
       ['ride page', V + `WDW.openRide(WDW.RIDE_BY['${ride}'])`, '#sheet', {}],
       ['top picks', V + 'WDW.openPicks()', '#sheet', {}],

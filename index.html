@@ -333,6 +333,31 @@ body.pvtabs-on:not(.shopen) #toasts,body.ntfopen #toasts{display:none}
 .fxo small{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-top:2px}
 .fxt{display:flex;align-items:center;gap:10px;padding:2px 12px;font-size:14px}.fxt b{font-variant-numeric:tabular-nums;min-width:74px;text-align:center}
 .pvlb{border:1px solid rgba(182,156,255,.5);background:rgba(182,156,255,.12);color:var(--ll);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700}
+#crowdC{display:none;flex:1;min-width:0;align-items:center;gap:9px;padding:6px 10px;font:inherit;color:var(--text);text-align:left}
+#crowdC .crl b{font-family:var(--display);font-size:26px;line-height:1;font-variant-numeric:tabular-nums;color:var(--gold)}
+#crowdC .crm{min-width:0;display:flex;flex-direction:column}#crowdC .crm span{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#crowdC .crm small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#crowdC .y{color:var(--warn)}#crowdC .g{color:var(--good)}
+body.pvmode #mood{display:none}body.pvmode #crowdC{display:flex}body.pvmode #clock{cursor:pointer}
+.wcpk{margin:2px 0 10px}.wclv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 8px}
+.wcl{border:1px solid var(--line);border-radius:12px;padding:6px 8px;text-align:center}.wcl small{display:block;font-size:11px;color:var(--muted)}.wcl b{font-family:var(--display);font-size:24px}.wcl b i{font-size:12px;font-style:normal;color:var(--muted)}
+.wcl.r10{border-color:rgba(182,156,255,.45)}.wcl.nw{border-color:rgba(255,201,77,.5)}
+.wct{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.wct th{font-size:11px;color:var(--muted);font-weight:600;text-align:right;padding:4px 4px}.wct th:first-child{text-align:left}
+.wct td{padding:5px 4px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}.wct td:first-child{text-align:left;white-space:normal}.wct td small{display:block;font-size:10px;color:var(--muted)}
+.wct td.g{color:var(--good);font-weight:700}.wct td.y{color:var(--warn);font-weight:700}.wct td.wcn{color:var(--muted);text-align:center}
+.pvgl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:2px 0 8px}.pvg{border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:10px;padding:5px 8px}
+.pvg small{display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.pvg b{font-size:13px;font-weight:700}
+.pvg.g{border-left-color:var(--good)}.pvg.y{border-left-color:var(--mid)}.pvg.r{border-left-color:var(--bad)}
+.pvlgs{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;color:var(--muted);margin:2px 0 6px}.pvlg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:var(--c)}
+.pvast{position:sticky;top:-10px;z-index:3;background:#0e1626;padding:4px 0 2px;margin:0 -2px}.pvai{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 9px;font-size:12.5px;min-height:20px;margin-bottom:6px}.pvai span{flex:1;min-width:0}.pvai .btn{flex:none}
+.pvacols{display:grid;grid-template-columns:40px 1fr 1fr;gap:6px;font-size:12px;color:var(--gold);margin-bottom:4px}
+.pvach{position:relative;margin-bottom:10px}.pvah{position:absolute;left:0;right:0;border-top:1px solid rgba(255,255,255,.08)}.pvah span{position:absolute;left:0;top:-7px;font-size:10px;color:var(--muted);background:var(--glass2);padding-right:3px}
+.pvanow{position:absolute;left:30px;right:0;border-top:2px solid var(--gold);z-index:2;pointer-events:none}.pvanow span{position:absolute;right:0;top:-15px;font-size:10px;font-weight:700;color:var(--gold)}
+.pvac{position:absolute;top:0;bottom:0}.pvac.pl{left:44px;width:calc(50% - 25px)}.pvac.ac{left:calc(50% + 22px);right:0}
+.pvab{position:absolute;box-sizing:border-box;border:0;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 26%,#0e1626);color:var(--text);border-radius:6px;padding:1px 5px;text-align:left;font:inherit;font-size:11px;line-height:1.2;overflow:hidden;display:flex;flex-direction:column}
+.pvab span{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pvab small{font-size:10px;color:rgba(242,245,251,.75)}.pvab.sel{outline:2px solid var(--gold);z-index:1}
+.pvab.add{border:1px dashed var(--c);border-left:4px solid var(--c)}
+.s-ok{--c:var(--good)}.s-late,.s-long{--c:var(--mid)}.s-drop{--c:var(--bad)}.s-res{--c:var(--ll)}.s-next,.s-hop{--c:#7d8aa3}.s-doing{--c:var(--good)}.s-unk{--c:#5fae8a}.s-left{--c:#6b7385}.s-meal{--c:#5aa9e6}
+.pvab.s-doing{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 30%,#0e1626) 0 6px,color-mix(in srgb,var(--c) 14%,#0e1626) 6px 12px)}.pvab.s-drop span{text-decoration:line-through}
 </style>
 
 <div id="stage"></div>
@@ -342,6 +367,7 @@ body.pvtabs-on:not(.shopen) #toasts,body.ntfopen #toasts{display:none}
 <div class="hud" id="top" hidden>
   <div class="card" id="clock"><div class="t" id="clockT">8:30 AM</div><div class="s" id="clockS">Parks open 9 AM</div></div>
   <div class="card" id="mood"><div class="face" id="moodFace"></div><div class="meta"><div class="lab"><span id="moodWord">Happy</span><span id="moodNum">70</span></div><div class="bar"><i id="moodBar"></i></div></div></div>
+  <button class="card" id="crowdC" aria-label="Crowd level: waits forecast vs today"><div class="crl"><b id="crN">–</b></div><div class="crm"><span id="crP">Crowd</span><small id="crM">forecast</small></div></button>
   <button class="card" id="llchip" aria-label="Your Lightning Lanes"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><b id="llN">0</b><small id="llS">LL</small></button>
 </div>
 
@@ -3726,7 +3752,7 @@ function nextOpenText(){const h=G.t;const open=Object.values(PARKS).filter(P=>pa
   const pk=NODES[G.node].park||(G.segs&&G.segs.length?G.segs[G.segs.length-1].ride&&G.segs[G.segs.length-1].ride.pk:null);
   if(pk){const P=PARKS[pk];if(eehOn(pk,h))return `${P.short} Extended Evening to ${fmtClock(P.eeh.to*60)}`;if(eeOn(pk,h))return `${P.short} Early Entry · opens ${fmtClock(P.open*60)}`;const nx=(P.events||[]).find(e=>e.t*60>h);return `${P.short} closes ${fmtClock(P.close*60)}${P.party?' (party)':''}${nx?' · '+nx.n.split(' ')[0]+' '+fmtClock(nx.t*60).replace(':00',''):''}`}return `${open.length} park${open.length===1?'':'s'} open`}
 function updateHUD(){
-  $('#clockT').textContent=fmtClock(G.t);$('#clockS').textContent=nextOpenText();
+  $('#clockT').textContent=fmtClock(G.t);$('#clockS').textContent=nextOpenText();try{wcCardUpdate()}catch(e){}
   const m=Math.round(G.mood);$('#moodNum').textContent=m;$('#moodWord').textContent=moodWord(m);$('#moodBar').style.width=m+'%';$('#moodBar').style.setProperty('--bw',(10000/Math.max(m,1))+'%');
   const fk=Math.round(m/5);if(fk!==hudT){hudT=fk;$('#moodFace').innerHTML=faceSVG(m);meFace.innerHTML=faceSVG(m)}
   {const act=G.LL.passes.filter(p=>p.st==='active').sort((a,b)=>a.start-b.start);$('#llN').textContent=act.length;$('#llS').textContent=act.length?fmtClock(act[0].start).replace(/ [AP]M/,''):G.LL.mp||G.LL.premier?'LL':'none'}
@@ -4891,7 +4917,7 @@ function resPlanFor(r){const P=G.plan;if(!P||!P.res||!P.res.steps)return null;co
 function resPlanSnap(P){const rs=P.res.steps.filter(x=>x.k==='ride');
   return{made:Math.round(P.made),nMust:P.res.nMust,nDone:P.res.nDone,endMust:Math.round(P.res.endMust||0),end:Math.round(P.res.end||0),
     wait:Math.round(rs.reduce((a,x)=>a+(x.wait||0),0)),rides:rs.map(x=>x.rid),must:dpAllMust(P.settings),
-    nLL:rs.filter(x=>resIsLL(x.how)).length}}
+    nLL:rs.filter(x=>resIsLL(x.how)).length,tl:pvaItems(P.res)}}
 function resQueue(s,r,t,st){if(!G.log)G.log=[];const L=G.log,last=L[L.length-1];if(last&&!last.done){last.done=true;last.left=true;last.end=Math.round(t)}
   const u=s.use,how=s.ll&&u?(u.kind==='pass'?(u.p.type==='sp'?'sp':'ll'):u.kind):st==='early'?'rope':'standby';
   const e={rid:r.id,pk:r.pk,q0:Math.round(t),how,sb:Math.round(s.ll?rawWait(r,t):s.dur),est:Math.round(s.dur)};
@@ -5074,7 +5100,7 @@ const PV_UP_WAIT=400,PV_DOWN_MAX=10000;
 try{PV.on=localStorage.getItem('wdwsim.view')==='plan'}catch(e){}
 function setView(v){PV.on=v==='plan';try{localStorage.setItem('wdwsim.view',PV.on?'plan':'map')}catch(e){}
   document.body.classList.toggle('pvmode',PV.on);document.querySelectorAll('#segView button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(PV.on?'plan':'map')?'true':'false'));
-  $('#bView').textContent=PV.on?'🗺 3D map':'☰ List';PV.sig='';pvSync();
+  $('#bView').textContent=PV.on?'🗺 3D map':'☰ List';PV.sig='';pvSync();try{wcCardUpdate(true)}catch(e){}
   if(PV.on){pvRefresh(true)}else if(G.started&&!G.over){checkSize();setFollow(true);controls.target.set(G.pos[0],0,G.pos[2]);flyTo(G.pos[0],G.pos[2],420,600)}}
 function pvSync(){const want=PV.on&&G.started&&!G.over,el=$('#pv');if(el.hidden===want)el.hidden=!want;try{pvTabsUI()}catch(e){}}
 function pvCloseEditor(){if(!sheet.hidden&&sheetIn.querySelector('#dpGo'))closeSheet()}
@@ -5196,9 +5222,10 @@ function pvLLTabHTML(){const L=G.LL,t=G.t,P=G.plan,pr=P?dpProgress():null,steps=
 function pvTabsUI(){const on=!!(PV.on&&G.plan&&G.started&&!G.over),sig=on+PV.tab;if(sig===PV.tabSig)return;PV.tabSig=sig;document.body.classList.toggle('pvtabs-on',on);
   document.querySelectorAll('#dock [data-tab]').forEach(b=>{if(on){b.setAttribute('role','tab');b.setAttribute('aria-selected',String(PV.tab===b.dataset.tab))}else{b.removeAttribute('role');b.removeAttribute('aria-selected')}})}
 function openMore(){openSheet(`<div class="sh"><h2>More</h2><button class="x" aria-label="Close">×</button></div><div class="sb"><div class="morel">
-  <button class="btn" data-more="bRides">🎢 Rides</button><button class="btn" data-more="bPicks">⭐ Top picks</button><button class="btn" data-more="bBreak" ${$('#bBreak').disabled?'disabled':''}>🍔 Eat · shop</button></div>
+  <button class="btn" data-more="bRides">🎢 Rides</button><button class="btn" data-more="bPicks">⭐ Top picks</button><button class="btn" data-more="bBreak" ${$('#bBreak').disabled?'disabled':''}>🍔 Eat · shop</button>
+  <button class="btn" data-moreo="pva">📊 Plan vs actual</button><button class="btn" data-moreo="crowd">👥 Crowd & waits</button></div>
   <div class="morel" style="margin-top:18px;border-top:1px solid var(--line);padding-top:14px"><button class="btn" data-endday="1">🏁 I'm done for the day</button></div></div>`);
-  bindAll(sheetIn,{'[data-more]':b=>{const id=b.dataset.more;closeSheet();$('#'+id).onclick()},'[data-endday]':()=>openEndDay()})}
+  bindAll(sheetIn,{'[data-more]':b=>{const id=b.dataset.more;closeSheet();$('#'+id).onclick()},'[data-moreo]':b=>{if(b.dataset.moreo==='pva')openPVA();else{WCC.pk=null;openCrowd()}},'[data-endday]':()=>openEndDay()})}
 // "I'm done" (Nick, Nov 24: the day isn't always over at the last park's close; don't make me fast-forward to see the summary).
 // Ends the run now and shows the summary from what actually happened. Can't be resumed, so it asks first.
 function openEndDay(){if(!G.started||G.over)return;let left=0;try{left=G.plan&&planViewHTML().nx?1:0}catch(e){}
@@ -5235,6 +5262,137 @@ $('#pv').addEventListener('pointerdown',e=>{PV.touch=PV.downT=performance.now();
 {const up=e=>{if(!PV.down.delete(e.pointerId))return;PV.touch=performance.now();if(PV.down.size||!PV.pend)return;PV.pend=false;
   setTimeout(()=>{if(PV.down.size)PV.pend=true;else pvRefresh(true)},PV_UP_WAIT)};window.addEventListener('pointerup',up,true);window.addEventListener('pointercancel',up,true)}$('#pv').addEventListener('scroll',()=>{PV.touch=performance.now()},{passive:true});
 $('#bView').onclick=()=>setView(PV.on?'map':'plan');segPick('#segView',b=>setView(b.dataset.v));setView(PV.on?'plan':'map');
+
+// ================= CROWD & WAITS · PLAN VS ACTUAL (Dec 6) =================
+// Nick, Dec 6: from the plan view, tapping the crowd level in the top bar shows each ride's wait predicted from historical data,
+// predicted from the 10 AM waits, and current. In the plan view the mood card becomes a crowd card (mood means nothing in the
+// park); the clock card opens the same sheet. ⋯ More → 📊 Plan vs actual draws the day as a vertical Gantt chart.
+// Forecast = the start-of-day forecast (built-in calendar or Touring Plans level, tuned on recorded days: rfApplyDay's
+// no-read branch). 10 AM = the crowd read fitted only on today's recorded waits before 10:00 (rfEstimate with a cut), projected
+// to now with the same calibration. Current = the live posted wait (the model's wait when the feed is missing; the sim's on a sim day).
+const WC_CUT=600;var WCC={t:0,pk:null};
+function wcWith(r,t,f,cal){const pk=r.pk,o=G.pf[pk],a=RF.act[pk];G.pf[pk]=f;RF.act[pk]=cal||null;try{return curveAt(r,t)}finally{G.pf[pk]=o;RF.act[pk]=a}}
+function wcPark(){const n=NODES[effectiveStart().node];return n&&n.park||(G.plan&&G.plan.res.pk)||currentPark()}
+function wcModes(pk){const today=orlandoNow().date,isToday=G.date===today,fc=G.pfFc&&G.pfFc[pk],mult=G.pfMult||1,o={pk,isToday};
+  if(fc){let cal=null,pr=null;try{cal=rfFcCal(pk);pr=rfPrior(pk,G.date,fc/mult,cal)}catch(e){}
+    o.fc=pr&&pr.src?{f:clamp(fc*Math.exp(pr.G),0.5,2.2),cal,src:pr.src}:{f:fc,cal:null,src:null}}
+  else o.fc={f:G.pf[pk]||1,cal:RF.act[pk]||null,src:null};
+  o.fc.lvl=crowdLevel(o.fc.f,pk);
+  const e=RF.est[pk],S=e&&RF.res[pk+'|'+e.date];
+  if(isToday&&e&&e.date===today&&e.units){o.read={f:G.pf[pk],cal:RF.act[pk],lvl:e.lvl,lo:e.lo,hi:e.hi,from:e.from,to:e.to};
+    if(S&&fc&&e.cal){const e10=rfEstimate(S,e.cal,WC_CUT);if(e10.units){const f=clamp(fc/mult*Math.exp(e10.L)*(e10.units>=4?1:mult),0.5,2.2);
+      o.r10={f,cal:e.cal,lvl:crowdLevel(f,pk),from:e10.from,to:Math.min(e10.to,WC_CUT),units:e10.units}}}}
+  return o}
+function wcRows(pk,t){const m=wcModes(pk),live=m.isToday&&liveActive();
+  const rows=RIDES.filter(r=>r.pk===pk&&r.kind!=='show').map(r=>{const st=rideState(r,t),fc=wcWith(r,t,m.fc.f,m.fc.cal),r10=m.r10?wcWith(r,t,m.r10.f,m.r10.cal):null;let now=null,src='';
+    if(st==='open'){const L=live?liveUse(r):null;if(L&&L.open){now=Math.round(L.wait);src='live'}else{now=rawWait(r,t);src=m.isToday&&G.real?'model':'sim'}}
+    return{r,st,fc,r10,now,src}});
+  rows.sort((a,b)=>b.fc-a.fc||a.r.short.localeCompare(b.r.short));return{m,live,rows}}
+// geometric-mean ratio of a column against the forecast, over rides open now
+function wcRatio(rows,k){let s=0,n=0;for(const x of rows)if(x.now!=null&&x[k]!=null&&x.fc>0){s+=Math.log(Math.max(x[k],5)/Math.max(x.fc,5));n++}return n?Math.exp(s/n):null}
+function wcPct(q){if(q==null)return '';const p=Math.round((q-1)*100);return Math.abs(p)<5?'about the same as the forecast':`${Math.abs(p)}% ${p>0?'longer':'shorter'} than the forecast`}
+function wcCell(v,fc,k){if(v==null)return '<td class="wcn">–</td>';const d=v-fc,c=k==='now'?(d<=0?'g':'y'):'';return `<td class="${c}">${v}m${k&&Math.abs(d)>=5?`<small>${d>0?'+':'−'}${Math.abs(d)}</small>`:''}</td>`}
+function openCrowd(pk){if(!G.started||G.over)return;pk=pk||WCC.pk||wcPark();WCC.pk=pk;const t=G.t,{m,live,rows}=wcRows(pk,t),P=PARKS[pk];
+  const q10=wcRatio(rows,'r10'),qn=wcRatio(rows,'now'),srcW=m.fc.src==='tp'?'Touring Plans level, tuned on recorded days':m.fc.src==='cal'?'built-in calendar, tuned on recorded days':'built-in calendar';
+  const r10Why=!m.isToday?'Only on today\'s date (a real-time day): it needs today\'s recorded waits.':orlandoNow().min<WC_CUT?'Fills in after 10 AM, once the morning\'s waits are recorded.':!m.read?'Waiting for today\'s recorded waits (checked every 10 min).':'No recorded waits before 10 AM at this park today.';
+  const lv=(k,l,s)=>`<div class="wcl ${k}"><small>${l}</small><b>${s}</b></div>`;
+  const nowLvl=m.read?`${m.read.lvl}${m.read.lo!==m.read.hi?`<i> (${m.read.lo}–${m.read.hi})</i>`:''}`:'–';
+  let h=`<div class="sh"><h2>Crowd & waits · ${P.short}</h2><button class="x" aria-label="Close">×</button></div><div class="sb">
+  <div class="seg wcpk" role="group" aria-label="Park">${Object.keys(PARKS).map(k=>`<button data-wcpk="${k}" aria-pressed="${k===pk}">${PARKS[k].short}</button>`).join('')}</div>
+  <div class="wclv">${lv('fc','Forecast level',m.fc.lvl)}${lv('r10','10 AM read',m.r10?m.r10.lvl:'–')}${lv('nw','Read now',nowLvl)}</div>
+  <p class="note" style="color:var(--text)">${qn!=null&&(live||m.read)?`Waits now are <b>${wcPct(qn)}</b>.`:''}${q10!=null?` The 10 AM read expected them to be ${wcPct(q10)}.`:''}</p>
+  <table class="wct"><tr><th>At ${fmtClock(t)}</th><th>Forecast</th><th>10 AM</th><th>Now</th></tr>${rows.map(x=>`<tr><td>${x.r.short}</td>${x.st==='open'?`${wcCell(x.fc,x.fc,'')}${wcCell(x.r10,x.fc,'r10')}${wcCell(x.now,x.fc,'now')}`:`<td colspan="3" class="wcn">${x.st==='down'?'Down':x.st==='early'?'Not open yet':'Closed'}</td>`}</tr>`).join('')}</table>
+  <p class="note"><b>Forecast</b>: from historical data (${srcW}), before anything today is known. <b>10 AM</b>: the crowd read using only today's waits up to 10:00${m.r10?` (${fmtClock(m.r10.from)}–${fmtClock(m.r10.to)})`:''}, projected to now. ${m.r10?'':r10Why} <b>Now</b>: ${live?'live posted waits':m.isToday&&G.real?'the model\'s wait (no live feed right now)':'the sim\'s waits (a sim day follows the forecast)'}; green = same or shorter than the forecast, yellow = longer.${m.read?` The read now uses waits ${fmtClock(m.read.from)}–${fmtClock(m.read.to)}.`:''}${live?' Live waits <a href="https://queue-times.com/" target="_blank" rel="noopener" style="color:var(--muted)">Powered by Queue-Times.com</a>.':''}</p></div>`;
+  openSheet(h);bindAll(sheetIn,{'[data-wcpk]':b=>openCrowd(b.dataset.wcpk)})}
+// crowd card in the top bar (plan view): today's level, read vs forecast
+function wcCardUpdate(force){const el=document.getElementById('crowdC');if(!el||!PV.on||!G.started)return;const now=performance.now();if(!force&&now-WCC.t<4000)return;WCC.t=now;
+  let pk,m;try{pk=wcPark();m=wcModes(pk)}catch(e){return}const L=m.read?m.read.lvl:m.fc.lvl,d=m.read?m.read.lvl-m.fc.lvl:0;
+  $('#crN').textContent=L;$('#crP').textContent='Crowd · '+PARKS[pk].short;
+  $('#crM').innerHTML=m.read?(d?`<span class="${d>0?'y':'g'}">${d>0?'▲ busier':'▼ lighter'}</span> than ${m.fc.lvl}`:`as forecast (${m.fc.lvl})`):'forecast';
+  el.setAttribute('aria-label',`Crowd level ${L} at ${PARKS[pk].short}${m.read?`, forecast ${m.fc.lvl}`:''}: waits forecast vs today`)}
+document.getElementById('crowdC').onclick=()=>{WCC.pk=null;openCrowd()};
+document.getElementById('clock').addEventListener('click',()=>{if(PV.on&&G.started&&!G.over){WCC.pk=null;openCrowd()}});
+
+// ---- Plan vs actual (vertical Gantt) ----
+// Planned column = the day's first plan (G.planFirst.tl): done steps green (on time / early) or yellow (started PVA_LATE+ min late),
+// steps no longer in the plan red at their first-plan time; steps still ahead sit at their current planned time, purple when they
+// use a Lightning Lane or a dining reservation. Actual column = what happened (results log): waits green when the same as or
+// shorter than planned (within PVA_WAIT), yellow when longer. Saves made before Dec 6 have no first-plan times: per-ride plan
+// times at the moment you got in line (log `pl`) stand in.
+const PVA_PX=1.5,PVA_LATE=5,PVA_WAIT=2;var PVA={det:{}};
+function pvaItems(res){const out=[];(res&&res.steps||[]).forEach((s,i)=>{
+  if(s.k==='ride'&&s.rid)out.push({k:'r',i,rid:s.rid,t0:Math.round(s.q0),t1:Math.round(s.end),wait:Math.round(s.wait||0),how:s.how,must:!!s.must,extra:!!s.extra});
+  if(s.k==='hop')out.push({k:'h',i,t0:Math.round(s.leave),t1:Math.round(s.arr),to:s.to});
+  for(const b of s.blocks||[])if(b.start!=null&&!b.missed)out.push({k:'b',i,id:b.id,name:b.name,t0:Math.round(b.start),t1:Math.round(b.end!=null?b.end:b.start+(b.dur||30)),at:b.at!=null?Math.round(b.at):null,meal:!!b.meal,user:!!b.user,meet:!!b.meet});
+  if(s.meal)out.push({k:'l',i,t0:Math.round(s.meal.start),t1:Math.round(s.meal.end)})});return out}
+const pvaLLh=h=>h==='ll'||h==='sp'||h==='prem'||h==='mep';
+function pvaName(it){return it.k==='r'?(RIDE_BY[it.rid]?RIDE_BY[it.rid].short:it.rid):it.k==='l'?'🍔 Lunch':it.k==='h'?'🚝 Hop'+(it.to&&PARKS[it.to]?' → '+PARKS[it.to].short:''):(it.meal?'🍽 ':it.user?(it.meet?'🤝 ':'🎭 '):'📍 ')+it.name}
+function pvaData(){const P=G.plan,t=G.t,pr=P?dpProgress():null,cur=P?pvaItems(P.res):[],log=G.log||[],last=log[log.length-1],inLine=last&&!last.done?last:null;
+  const done=log.filter(e=>e.done&&!e.left&&(e.q0!=null||e.on!=null));
+  // baseline: the first plan, or (older saves) the plan times stored with each ride + what's still in the current plan
+  let base=G.planFirst&&Array.isArray(G.planFirst.tl)?G.planFirst.tl.map(x=>Object.assign({},x)):null,fb=!base;
+  if(fb){base=[];for(const e of log)if(e.pl&&e.pl.q0!=null){const r=RIDE_BY[e.rid];base.push({k:'r',rid:e.rid,t0:e.pl.q0,t1:e.pl.q0+(e.pl.wait||0)+(r?r.dur:5),wait:e.pl.wait,how:e.pl.how,fb:1})}}
+  const curTodo=cur.filter(it=>it.k==='r'?!(pr&&pr.done[it.i]):it.k==='b'?!(P.blkDone&&P.blkDone[it.id]):it.k==='l'?P.lunchAt==null:it.k==='h'?it.t1>t:false);
+  const used=new Set(),usedLog=new Set(),plan=[],act=[];
+  const takeTodo=f=>{const j=curTodo.findIndex((x,j)=>!used.has(j)&&f(x));if(j>=0)used.add(j);return j>=0?curTodo[j]:null};
+  for(const it of base){const o={it,name:pvaName(it),t0:it.t0,t1:it.t1};
+    if(it.k==='r'){const e=done.find(e=>!usedLog.has(e)&&e.rid===it.rid);
+      if(e){usedLog.add(e);const at=e.q0!=null?e.q0:e.on;o.e=e;o.d=at-it.t0;o.s=o.d>=PVA_LATE?'late':'ok';e._pl=it}
+      else if(inLine&&inLine.rid===it.rid&&!usedLog.has(inLine)){usedLog.add(inLine);o.s='doing';o.d=inLine.q0-it.t0;inLine._pl=it}
+      else{const c=takeTodo(x=>x.k==='r'&&x.rid===it.rid);if(c){o.s=pvaLLh(c.how)?'res':'next';o.cur=c;o.t0=c.t0;o.t1=c.t1}else o.s='drop'}}
+    else if(it.k==='b'){const c=cur.find(x=>x.k==='b'&&x.id===it.id);
+      if(c&&P.blkDone&&P.blkDone[it.id]){o.s=c.t0-it.t0>=PVA_LATE?'late':'ok';o.d=c.t0-it.t0;o.cur=c}
+      else{const c2=takeTodo(x=>x.k==='b'&&x.id===it.id);if(c2){o.s=c2.meal&&c2.at!=null?'res':'next';o.cur=c2;o.t0=c2.t0;o.t1=c2.t1}else o.s='drop'}}
+    else if(it.k==='l'){if(P&&P.lunchAt!=null){o.d=P.lunchAt-it.t0;o.s=o.d>=PVA_LATE?'late':'ok'}else{const c=takeTodo(x=>x.k==='l');if(c){o.s='next';o.cur=c;o.t0=c.t0;o.t1=c.t1}else o.s='drop'}}
+    else{const c=takeTodo(x=>x.k==='h');o.s=c?'next':it.t1<=t?'hop':'drop';if(c){o.t0=c.t0;o.t1=c.t1}}
+    if(it.fb&&o.s==='drop')continue;plan.push(o)}
+  // added since the first plan (or everything ahead, for older saves)
+  curTodo.forEach((c,j)=>{if(used.has(j))return;if(c.k==='r'&&inLine&&inLine.rid===c.rid&&!usedLog.has(inLine)){usedLog.add(inLine);inLine._pl=c;plan.push({it:c,name:pvaName(c),t0:c.t0,t1:c.t1,s:'doing',add:!fb,d:inLine.q0-c.t0});return}
+    plan.push({it:c,name:pvaName(c),t0:c.t0,t1:c.t1,s:c.k==='r'&&pvaLLh(c.how)||c.k==='b'&&c.meal&&c.at!=null?'res':'next',add:!fb,cur:c})});
+  for(const e of log){if(e.q0==null&&e.on==null)continue;const r=RIDE_BY[e.rid],nm=r?r.short:e.rid,t0=e.q0!=null?e.q0:e.on,pw=e._pl&&e._pl.wait!=null?e._pl.wait:e.pl&&e.pl.wait!=null?e.pl.wait:e.est;
+    if(!e.done){const so=Math.round(t-t0);act.push({e,name:nm,t0,t1:Math.max(t,t0+5),pw,w:so,s:pw!=null&&so>pw+PVA_WAIT?'long':'doing'});continue}
+    if(e.left){act.push({e,name:nm,t0,t1:e.end,s:'left'});continue}
+    act.push({e,name:nm,t0,t1:e.end,pw,w:e.wait,s:e.wait==null||pw==null?'unk':e.wait<=pw+PVA_WAIT?'ok':'long'})}
+  if(P){if(P.lunchAt!=null)act.push({name:'🍔 Lunch',t0:P.lunchAt,t1:P.lunchAt+DP_LUNCH,s:'meal'});
+    for(const c of cur)if(c.k==='b'&&P.blkDone&&P.blkDone[c.id])act.push({name:pvaName(c),t0:c.t0,t1:c.t1,s:'meal'})}
+  for(const e of log)delete e._pl;
+  return{plan,act,fb,t}}
+// greedy lanes for overlapping blocks within one column
+function pvaLanes(L){L.sort((a,b)=>a.t0-b.t0||a.t1-b.t1);let cl=[],end=-1e9;const flush=()=>{const lanes=[];for(const x of cl){let k=lanes.findIndex(e=>e<=x.t0);if(k<0){k=lanes.length;lanes.push(0)}lanes[k]=Math.max(x.t1,x.t0+12);x.ln=k}cl.forEach(x=>x.nl=lanes.length);cl=[]};
+  for(const x of L){if(x.t0>=end&&cl.length)flush();cl.push(x);end=Math.max(end,x.t1,x.t0+12)}if(cl.length)flush();return L}
+const PVA_LAB={ok:'on time',late:'ran late',drop:'dropped',res:'Lightning Lane / reservation',next:'still ahead',doing:'now',hop:'park hop',long:'longer wait',unk:'wait not timed',left:'left the line',meal:'meal / show'};
+function pvaGlance(D){const P=G.plan,F=G.planFirst,out=[],tile=(c,l,v)=>out.push(`<div class="pvg ${c}"><small>${l}</small><b>${v}</b></div>`);
+  const dn=D.plan.filter(x=>x.it.k==='r'&&(x.s==='ok'||x.s==='late')).sort((a,b)=>(a.e.q0!=null?a.e.q0:a.e.on)-(b.e.q0!=null?b.e.q0:b.e.on)),lastD=dn[dn.length-1];
+  if(lastD){const d=Math.round(lastD.d);tile(d>=PVA_LATE?'y':'g','Schedule',d>=PVA_LATE?`${fmtDur(d)} behind`:d<=-PVA_LATE?`${fmtDur(-d)} ahead`:'on time')}else tile('n','Schedule','nothing done yet');
+  if(P){const r=P.res,n=r.nMust;
+    const end=r.nDone?r.endMust:null,fEnd=F&&F.endMust?F.endMust:null,dl=end!=null&&fEnd?end-fEnd:null,mustLeft=n-r.nDone;
+    tile(mustLeft>0?'r':dl!=null&&dl>=10?'y':'g','Must-dos',n?(mustLeft>0?`${mustLeft} won't fit`:end!=null?`done ~${fmtClock(end)}${dl!=null&&Math.abs(dl)>=10?` (${dl>0?'+':'−'}${fmtDur(Math.abs(dl))})`:''}`:'all done'):'none left')}
+  const ww=D.act.filter(x=>x.s==='ok'||x.s==='long');if(ww.length){const a=ww.reduce((s,x)=>s+x.w,0),p=ww.reduce((s,x)=>s+x.pw,0);tile(a<=p+PVA_WAIT*ww.length?'g':'y','Waits so far',`${fmtDur(a)} vs ${fmtDur(p)} planned`)}else tile('n','Waits so far','none yet');
+  const dr=D.plan.filter(x=>x.s==='drop');tile(dr.length?'r':'g','Dropped',dr.length?dr.map(x=>x.name).join(', '):'nothing');
+  try{const m=wcModes(wcPark());tile(!m.read?'n':m.read.lvl>m.fc.lvl?'y':'g','Crowd',m.read?`${m.read.lvl} vs ${m.fc.lvl} forecast`:`forecast ${m.fc.lvl}`)}catch(e){}
+  try{const R=resBuild(),L=R.ll,miss=(G.LL.passes||[]).filter(p=>p.st==='expired').length;tile(miss?'y':L.list.length?'g':'n','Lightning Lanes',L.list.length||miss?`${L.list.length} used · saved ~${fmtDur(L.saved)}${miss?` · ${miss} missed`:''}`:'none used yet')}catch(e){}
+  return `<div class="pvgl">${out.join('')}</div>`}
+function pvaDet(x,col){const f=v=>v!=null?fmtClock(v):'?',it=x.it;
+  if(col==='a'){const e=x.e;if(!e)return `${x.name} · ${f(x.t0)}–${f(x.t1)}`;const b=[`in line ${f(e.q0!=null?e.q0:e.on)}`];
+    if(x.s==='left')b.push(`left the line ${f(e.end)}`);else if(!e.done)b.push(`waiting ${x.w}m so far${x.pw!=null?` · planned ${x.pw}m`:''}`);else{b.push(e.wait!=null?`waited ${e.wait}m${x.pw!=null?` vs ${x.pw}m planned${e.wait>x.pw+PVA_WAIT?` (+${e.wait-x.pw}m)`:''}`:''}`:'counted with ✓ (wait not timed)');b.push(`off ${f(e.end)}`)}
+    return `<b>${x.name}</b> · ${b.join(' · ')}`}
+  const b=[];if(x.s==='ok'||x.s==='late'){b.push(`first plan ${f(it.t0)}`);const at=x.e?(x.e.q0!=null?x.e.q0:x.e.on):it.t0+x.d;b.push(`started ${f(at)}${Math.abs(x.d)>=1?` (${x.d>0?'+':'−'}${Math.round(Math.abs(x.d))}m)`:''}`)}
+  else if(x.s==='drop')b.push(`was planned ${f(it.t0)} · no longer in the plan`);
+  else if(x.s==='doing')b.push(`in line now · planned ${f(it.t0)}`);
+  else{b.push(`planned ${f(x.t0)}–${f(x.t1)}`);if(x.cur&&it!==x.cur&&Math.abs(x.cur.t0-it.t0)>=5)b.push(`first plan ${f(it.t0)}`);if(x.add)b.push('added since the first plan');const c=x.cur||it;if(c.k==='r'&&pvaLLh(c.how))b.push('⚡ Lightning Lane');if(c.k==='b'&&c.at!=null)b.push(`🔒 booked ${f(c.at)}`)}
+  return `<b>${x.name}</b> · ${PVA_LAB[x.s]||''} · ${b.join(' · ')}`}
+function pvaHTML(){const D=pvaData(),all=[...D.plan,...D.act];if(!all.length)return '<p class="note">No plan and nothing done yet today. Make a plan and this fills in as the day goes.</p>';
+  const t0=Math.floor(Math.min(D.t,...all.map(x=>x.t0))/60)*60,t1=Math.ceil(Math.max(D.t+1,...all.map(x=>x.t1))/60)*60,H=Math.round((t1-t0)*PVA_PX),y=v=>Math.round((v-t0)*PVA_PX);
+  PVA.det={};let n=0;const blocks=(L,col)=>pvaLanes(L).map(x=>{const id=col+(n++);PVA.det[id]=pvaDet(x,col);const top=y(x.t0),h=Math.max(16,y(x.t1)-top-1),w=100/x.nl;
+    return `<button class="pvab s-${x.s}${x.add?' add':''}" data-pva="${id}" style="top:${top}px;height:${h}px;left:calc(${x.ln*w}% + 1px);width:calc(${w}% - 3px)" aria-label="${(PVA.det[id]||'').replace(/<[^>]+>/g,'').replace(/"/g,'')}"><span>${x.name}</span>${h>=30?`<small>${fmtClock(x.t0).replace(/ [AP]M/,'')}${x.s==='late'||x.s==='ok'?(Math.abs(x.d)>=PVA_LATE?` ${x.d>0?'+':'−'}${Math.round(Math.abs(x.d))}m`:''):x.w!=null&&x.pw!=null?` · ${x.w}/${x.pw}m`:''}</small>`:''}</button>`}).join('');
+  let hr='';for(let m=t0;m<=t1;m+=60)hr+=`<div class="pvah" style="top:${y(m)}px"><span>${fmtClock(m).replace(':00','')}</span></div>`;
+  const lg=['ok','late','drop','res','next','long'].map(k=>`<span class="pvlg s-${k}"><i></i>${k==='ok'?'on time / shorter':k==='late'?'ran late':k==='long'?'longer wait':PVA_LAB[k]}</span>`).join('');
+  return `${pvaGlance(D)}<div class="pvlgs">${lg}</div><div class="pvast"><div class="pvai"><span id="pvaInfo" aria-live="polite">Tap a block for details.</span><button class="btn sm" data-pvanow="1">↓ now</button></div>
+  <div class="pvacols"><span></span><b>Planned</b><b>Actual</b></div></div><div class="pvach" style="height:${H}px">${hr}<div class="pvanow" style="top:${y(D.t)}px"><span>now</span></div>
+  <div class="pvac pl">${blocks(D.plan,'p')}</div><div class="pvac ac">${blocks(D.act,'a')}</div></div>
+  <p class="note">${D.fb?'Planned times come from the plan as it stood when you got in each line (this day was saved before the first-plan record existed). ':'Planned = your first plan of the day; steps still ahead sit at their current planned time. '}Late = started ${PVA_LATE}+ min after the first plan. Longer = waited more than ${PVA_WAIT} min over the planned wait. Dashed = added since the first plan.</p>`}
+function openPVA(){if(!G.started||G.over)return;openSheet(`<div class="sh"><h2>Plan vs actual</h2><button class="x" aria-label="Close">×</button></div><div class="sb" id="pvaSb">${pvaHTML()}</div>`);
+  bindAll(sheetIn,{'[data-pvanow]':()=>{const sb=sheetIn.querySelector('#pvaSb'),nw=sheetIn.querySelector('.pvanow'),ch=sheetIn.querySelector('.pvach');if(sb&&nw&&ch)sb.scrollTop=Math.max(0,ch.offsetTop+nw.offsetTop-sb.clientHeight/2)},'[data-pva]':b=>{sheetIn.querySelectorAll('.pvab.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');const i=sheetIn.querySelector('#pvaInfo');if(i)i.innerHTML=PVA.det[b.dataset.pva]||''}})}
 
 // ================= PHONE ALERTS (roadmap row 36) =================
 // Real notifications on the iPhone, even with the phone locked: the Home Screen app subscribes to Web Push, and on a
@@ -5344,7 +5502,7 @@ function tick(now){const pv=PV.on;if(pv&&(G.real||!G.started||G.over)&&now-PV.ti
     camStep(now);controls.update();skyDome.position.copy(camera.position);renderFrame();updateLabels()}
   if(G.started){updateHUD();runTick();try{pushTick()}catch(e){}try{confTick()}catch(e){}if(pv)pvRefresh(false)}
 }
-window.WDW={DBG,rfCorr,rfAmPm,rfAmPmDay,TP_DATA,TP_MAP0,CROWD_L5,tpLevel,tpMap,tpFactor,rfPrior,get FC_SRC(){return FC_SRC},set FC_SRC(v){FC_SRC=v},crowdLevel,crowdFactor,partyAdj,fcFactor,rfFcCal,rfFcMul,RF_FC_MIN,PARTY_ADJ,XMAS_RAMP,rfSandbox,dbgText,bindAll,PIN,pinPage,PV,NTF,toast:(t,d)=>toast(t,d),openNtf:()=>openNtf(),dpStartBlk:p=>dpStartBlk(p),effectiveStart:()=>effectiveStart(),actDone:()=>actDone(),awayOf:(n,p)=>awayOf(n,p),dpGameOpts:(S,x)=>dpGameOpts(S,x),openEditPlan:c=>openEditPlan(c),pvRefresh:f=>pvRefresh(f),planViewHTML:()=>planViewHTML(),pvLockItems:()=>pvLockItems(),dinGrace:()=>dinGrace(),llTask:()=>llTask(),LLT,llUse:r=>llUse(r),openEndDay:()=>openEndDay(),pvTab:k=>pvTab(k),showTick:()=>{showClock=0;showTick(1)},showHeldAll,setView:v=>setView(v),openSteps:()=>openSteps(),openDoing:()=>openDoing(),testReset:()=>{DPV={edit:false};FIX.open=false;closeSheet()},cdList:()=>cdList(),cdRender:()=>{CD.html='';cdRender()},CD,planTo,autoUndo,nowModel:()=>NOWC.m,nowTarget,nowTap,openFix:()=>openFix(),stepsRefresh:()=>stepsRefresh(),dpvEdit:()=>{DPV.edit=true;DPV.S=null},SHOWS,showIngest,showsFor,showEventsReal,openShows,showBlock,showNode,showRideTimes,showPoll,showAddGame,showGo,PUSH,pushPlan,pushSync,openPush,pushSupport,pushDataText,pushDataImport,llOdds,llObs,llObsAdd,llCalFor,CONF,confRun,confOpts,confCompare,confCardHTML,openLLEnter,endDay,resBuild,resHTML,resShow,resLoad,resLatest,RUN,runSave,runLoad,runClear,runResume,runState,runBox,runFind,AUTO,RT,autoCheck,autoReasons,autoReplan,autoDiff,rtRodeIt,rtAt,rtNow,openWhere,dpGameOpts,camera,controls,RF,rfCompact,rfStore,rfLoad,rfResid,rfCalibrate,rfEstimate,rfBacktest,rfUpdateToday,rfApplyDay,rfMul,rfCal,openRF,rfAfterUpdate,rfNoteUpdate,rfTick,rfBannerHTML,liveMatch,stRun,stHTML,stCalib,stModelDay,dpParseTP,dpApplyImport,scene,setGfx,LIGHT,sunDir,fwShows,fwSim:(n,dt)=>{for(let i=0;i<n;i++)updateFireworks(dt)},holdTime:t=>{G.holdT=t==null?null:t*60;if(t!=null)G.t=t*60},dpRun,dpRunDay,dpLegs,dpAllMust,getDPS:()=>DPS,dpStartOpts:S=>dpStartOpts(S),dpMakeGame,dpProgress,dpLoad,dpSave,openPlan,openDaySetup,prepDay,llFromPlan,llFresh,llBook,llNext,llRecs,llUse,llHeld,llTick,llPlanErrors,llSuggest,llLoadPlan,openLL,openRides,openPicks,LIVE,liveIngest,liveFor,curveAt,orlandoNow,livePoll,G,go,flyTo,setFollow,RIDE_BY,PARKS,camera,controls,openRide,closeSheet,rawWait,waitAt,dayFactor,holiday,hoursFor,applyHours,accessOpen,lastClose,renderer,dijkstra,NI,NODES,RESORTS,RIDES,LINES};
+window.WDW={DBG,openCrowd,wcModes,wcRows,wcCardUpdate,openPVA,pvaData,pvaItems,openMore,rfCorr,rfAmPm,rfAmPmDay,TP_DATA,TP_MAP0,CROWD_L5,tpLevel,tpMap,tpFactor,rfPrior,get FC_SRC(){return FC_SRC},set FC_SRC(v){FC_SRC=v},crowdLevel,crowdFactor,partyAdj,fcFactor,rfFcCal,rfFcMul,RF_FC_MIN,PARTY_ADJ,XMAS_RAMP,rfSandbox,dbgText,bindAll,PIN,pinPage,PV,NTF,toast:(t,d)=>toast(t,d),openNtf:()=>openNtf(),dpStartBlk:p=>dpStartBlk(p),effectiveStart:()=>effectiveStart(),actDone:()=>actDone(),awayOf:(n,p)=>awayOf(n,p),dpGameOpts:(S,x)=>dpGameOpts(S,x),openEditPlan:c=>openEditPlan(c),pvRefresh:f=>pvRefresh(f),planViewHTML:()=>planViewHTML(),pvLockItems:()=>pvLockItems(),dinGrace:()=>dinGrace(),llTask:()=>llTask(),LLT,llUse:r=>llUse(r),openEndDay:()=>openEndDay(),pvTab:k=>pvTab(k),showTick:()=>{showClock=0;showTick(1)},showHeldAll,setView:v=>setView(v),openSteps:()=>openSteps(),openDoing:()=>openDoing(),testReset:()=>{DPV={edit:false};FIX.open=false;closeSheet()},cdList:()=>cdList(),cdRender:()=>{CD.html='';cdRender()},CD,planTo,autoUndo,nowModel:()=>NOWC.m,nowTarget,nowTap,openFix:()=>openFix(),stepsRefresh:()=>stepsRefresh(),dpvEdit:()=>{DPV.edit=true;DPV.S=null},SHOWS,showIngest,showsFor,showEventsReal,openShows,showBlock,showNode,showRideTimes,showPoll,showAddGame,showGo,PUSH,pushPlan,pushSync,openPush,pushSupport,pushDataText,pushDataImport,llOdds,llObs,llObsAdd,llCalFor,CONF,confRun,confOpts,confCompare,confCardHTML,openLLEnter,endDay,resBuild,resHTML,resShow,resLoad,resLatest,RUN,runSave,runLoad,runClear,runResume,runState,runBox,runFind,AUTO,RT,autoCheck,autoReasons,autoReplan,autoDiff,rtRodeIt,rtAt,rtNow,openWhere,dpGameOpts,camera,controls,RF,rfCompact,rfStore,rfLoad,rfResid,rfCalibrate,rfEstimate,rfBacktest,rfUpdateToday,rfApplyDay,rfMul,rfCal,openRF,rfAfterUpdate,rfNoteUpdate,rfTick,rfBannerHTML,liveMatch,stRun,stHTML,stCalib,stModelDay,dpParseTP,dpApplyImport,scene,setGfx,LIGHT,sunDir,fwShows,fwSim:(n,dt)=>{for(let i=0;i<n;i++)updateFireworks(dt)},holdTime:t=>{G.holdT=t==null?null:t*60;if(t!=null)G.t=t*60},dpRun,dpRunDay,dpLegs,dpAllMust,getDPS:()=>DPS,dpStartOpts:S=>dpStartOpts(S),dpMakeGame,dpProgress,dpLoad,dpSave,openPlan,openDaySetup,prepDay,llFromPlan,llFresh,llBook,llNext,llRecs,llUse,llHeld,llTick,llPlanErrors,llSuggest,llLoadPlan,openLL,openRides,openPicks,LIVE,liveIngest,liveFor,curveAt,orlandoNow,livePoll,G,go,flyTo,setFollow,RIDE_BY,PARKS,camera,controls,openRide,closeSheet,rawWait,waitAt,dayFactor,holiday,hoursFor,applyHours,accessOpen,lastClose,renderer,dijkstra,NI,NODES,RESORTS,RIDES,LINES};
 requestAnimationFrame(frame);
 })();
 </script>
