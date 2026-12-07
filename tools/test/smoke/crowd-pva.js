@@ -50,20 +50,28 @@ out.pva=await pg.evaluate(async()=>{const G=WDW.G,w=ms=>new Promise(r=>setTimeou
   const ent=(it,dq,dw)=>{const q0=it.t0+dq,wt=Math.max(0,it.wait+dw),on=q0+wt;return{rid:it.rid,pk:'MK',q0,how:'standby',sb:it.wait,est:it.wait,on,end:on+R[it.rid].dur,wait:wt,done:true,pl:{q0:it.t0,wait:it.wait,how:it.how,leave:it.t0-5}}};
   const e1=ent(a,-3,-5),e2=ent(b,20,15);G.log=[e1,e2];G.ridden.push(a.rid,b.rid);G.t=e2.end+5;
   G.plan.res.steps=G.plan.res.steps.filter(s=>!(s.k==='ride'&&s.rid===c.rid));const sd=G.plan.res.steps.find(s=>s.k==='ride'&&s.rid===d.rid);sd.how='ll';
+  // Nick, Dec 7: a pavilion stop and a meal reservation done before a replan (no longer in the current plan) showed as dropped, and the meal as "Lunch"
+  const bt=e2.end+2;G.planFirst.tl.push({k:'b',id:'tJap',name:'Japan Pavilion',t0:e1.end+5,t1:e1.end+25,at:null,walk:4,meal:false,user:false},{k:'b',id:'tBier',name:'Biergarten Restaurant',t0:bt-10,t1:bt+50,at:bt-10,walk:3,meal:true,user:false});
+  G.plan.blkDone={tJap:e1.end+1,tBier:bt};G.plan.lunchAt=bt;G.t=bt+70;
   document.getElementById('bMore').click();await w(250);const mb=document.querySelector('#sheet [data-moreo="pva"]');if(!mb)return{err:'no Plan vs actual in More'};mb.click();await w(300);
-  const s=document.getElementById('sheet'),blk=col=>[...s.querySelectorAll('.pvac.'+col+' .pvab')].map(x=>({n:x.querySelector('span').textContent,c:(x.className.match(/s-(\w+)/)||[])[1],add:x.classList.contains('add'),top:parseInt(x.style.top)}));
-  const nm=id=>R[id].short;const P=blk('pl'),A=blk('ac');const f=(L,id)=>L.filter(x=>x.n===nm(id)).map(x=>x.c);
+  const s=document.getElementById('sheet'),blk=col=>[...s.querySelectorAll('.pvac.'+col+' .pvab')].map(x=>({n:x.querySelector('span').textContent,c:(x.className.match(/s-(\w+)/)||[])[1],proj:x.classList.contains('add'),top:parseInt(x.style.top)}));
+  const nm=id=>R[id].short;const P=blk('pl'),A=blk('ac');const f=(L,id)=>L.filter(x=>x.n===nm(id)).map(x=>x.c+(x.proj?'*':''));const fn=(L,re)=>L.filter(x=>re.test(x.n)).map(x=>x.c+(x.proj?'*':''));const AD=A.filter(x=>!x.proj);
   const gl=[...s.querySelectorAll('.pvg')].map(x=>x.className.split(' ')[1]+':'+x.textContent.replace(/\s+/g,' ').trim());
   const now=s.querySelector('.pvanow'),first=s.querySelector('.pvac.ac .pvab');first.click();await w(100);const info=s.querySelector('#pvaInfo').textContent;const sb=s.querySelector('#pvaSb'),sc0=sb.scrollTop;s.querySelector('[data-pvanow]').click();await w(100);const jump=sb.scrollTop>sc0;
-  return{names:[a,b,c,d].map(x=>nm(x.rid)),pA:f(P,a.rid),pB:f(P,b.rid),pC:f(P,c.rid),pD:f(P,d.rid),aA:f(A,a.rid),aB:f(A,b.rid),others:P.filter(x=>![a,b,c,d].some(y=>nm(y.rid)===x.n)).map(x=>x.c),
-    gl,info,jump,nowTop:now&&parseInt(now.style.top),h2:s.querySelector('h2').textContent,ordered:A.length===2&&A[0].top<A[1].top}});
+  return{names:[a,b,c,d].map(x=>nm(x.rid)),pA:f(P,a.rid),pB:f(P,b.rid),pC:f(P,c.rid),pD:f(P,d.rid),aA:f(A,a.rid),aB:f(A,b.rid),aC:f(A,c.rid),aD:f(A,d.rid),pJ:fn(P,/Japan/),pBier:fn(P,/Biergarten/),aJ:fn(A,/Japan/),aBier:fn(A,/Biergarten/),aLunch:fn(A,/Lunch/),
+    others:P.filter(x=>![a,b,c,d].some(y=>nm(y.rid)===x.n)&&!/Japan|Biergarten|Lunch/.test(x.n)).map(x=>x.c),aFut:A.filter(x=>x.proj).map(x=>x.c),aFutTop:Math.min(...A.filter(x=>x.proj).map(x=>x.top)),aDoneTop:Math.max(...AD.map(x=>x.top)),
+    gl,info,jump,nowTop:now&&parseInt(now.style.top),h2:s.querySelector('h2').textContent,ordered:AD.length>=2&&AD[0].top<AD[1].top}});
 ck(!out.pva.err,'pva setup '+out.pva.err);
 if(!out.pva.err){const p=out.pva;
   ck(p.h2==='Plan vs actual','More → Plan vs actual did not open');
   ck(p.pA.join()==='ok'&&p.pB.join()==='late'&&p.pC.join()==='drop'&&p.pD.join()==='res','planned column colours '+JSON.stringify([p.pA,p.pB,p.pC,p.pD]));
   ck(p.others.length&&p.others.every(c=>c==='next'||c==='res'||c==='hop'),'other future steps '+JSON.stringify(p.others));
   ck(p.aA.join()==='ok'&&p.aB.join()==='long'&&p.ordered,'actual column colours '+JSON.stringify([p.aA,p.aB]));
-  ck(p.gl.some(x=>/^r:Dropped/.test(x)&&x.includes(p.names[2]))&&p.gl.some(x=>/^y:Schedule.*behind/.test(x))&&p.gl.some(x=>/^y:Waits so far/.test(x)),'at-a-glance tiles '+JSON.stringify(p.gl));
+  // the rest of the day as currently planned goes in the Actual column (dashed), not the Planned one (Nick, Dec 7); a dropped step isn't there
+  ck(p.aD.join()==='res*'&&p.aC.length===0&&p.aFut.length>=3&&p.aFut.every(c=>c==='next'||c==='res'||c==='hop')&&p.aFutTop>=p.aDoneTop,'future steps in the Actual column '+JSON.stringify([p.aD,p.aC,p.aFut]));
+  ck(p.pJ.join()==='ok'&&p.aJ.join()==='meal','a stop done before a replan shows as dropped '+JSON.stringify([p.pJ,p.aJ]));
+  ck(/^(ok|late)$/.test(p.pBier.join())&&p.aBier.join()==='meal'&&p.aLunch.length===0,'meal reservation done shows as Lunch / dropped '+JSON.stringify([p.pBier,p.aBier,p.aLunch]));
+  ck(p.gl.some(x=>/^r:Dropped/.test(x)&&x.includes(p.names[2])&&!/Japan|Biergarten/.test(x))&&p.gl.some(x=>/^y:Schedule.*behind/.test(x))&&p.gl.some(x=>/^y:Waits so far/.test(x)),'at-a-glance tiles '+JSON.stringify(p.gl));
   ck(/waited \d+m vs \d+m planned/.test(p.info),'tap a block: details '+p.info);ck(p.nowTop>0,'no now line');ck(p.jump,'↓ now did not scroll to the now line')}
 // 4) the first plan's times survive save → reload → resume; older saves (no times) fall back to each ride's plan at line-up
 out.resume=await pg.evaluate(()=>{WDW.runSave();return(WDW.G.planFirst.tl||[]).length});

@@ -347,7 +347,7 @@ body.pvmode #mood{display:none}body.pvmode #crowdC{display:flex}body.pvmode #clo
 .pvgl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:2px 0 8px}.pvg{border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:10px;padding:5px 8px}
 .pvg small{display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.pvg b{font-size:13px;font-weight:700}
 .pvg.g{border-left-color:var(--good)}.pvg.y{border-left-color:var(--mid)}.pvg.r{border-left-color:var(--bad)}
-.pvlgs{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;color:var(--muted);margin:2px 0 6px}.pvlg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:var(--c)}
+.pvlgs{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;color:var(--muted);margin:2px 0 6px}.pvlg.add i{border:1px dashed #9aa6bd;background:transparent}.pvlg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:var(--c)}
 .pvast{position:sticky;top:-10px;z-index:3;background:#0e1626;padding:4px 0 2px;margin:0 -2px}.pvai{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 9px;font-size:12.5px;min-height:20px;margin-bottom:6px}.pvai span{flex:1;min-width:0}.pvai .btn{flex:none}
 .pvacols{display:grid;grid-template-columns:40px 1fr 1fr;gap:6px;font-size:12px;color:var(--gold);margin-bottom:4px}
 .pvach{position:relative;margin-bottom:10px}.pvah{position:absolute;left:0;right:0;border-top:1px solid rgba(255,255,255,.08)}.pvah span{position:absolute;left:0;top:-7px;font-size:10px;color:var(--muted);background:var(--glass2);padding-right:3px}
@@ -358,6 +358,8 @@ body.pvmode #mood{display:none}body.pvmode #crowdC{display:flex}body.pvmode #clo
 .pvab.add{border:1px dashed var(--c);border-left:4px solid var(--c)}
 .s-ok{--c:var(--good)}.s-late,.s-long{--c:var(--mid)}.s-drop{--c:var(--bad)}.s-res{--c:var(--ll)}.s-next,.s-hop{--c:#7d8aa3}.s-doing{--c:var(--good)}.s-unk{--c:#5fae8a}.s-left{--c:#6b7385}.s-meal{--c:#5aa9e6}
 .pvab.s-doing{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 30%,#0e1626) 0 6px,color-mix(in srgb,var(--c) 14%,#0e1626) 6px 12px)}.pvab.s-drop span{text-decoration:line-through}
+.llnow{border:1px solid rgba(182,156,255,.55);background:linear-gradient(180deg,rgba(150,120,255,.22),rgba(150,120,255,.08));border-radius:14px;padding:9px 11px;margin:0 0 8px}
+.llnow .ltt{font-size:11px;font-weight:700;color:var(--ll);text-transform:uppercase;letter-spacing:.04em}.llnow .ltb{font-weight:700;font-size:15px;margin:2px 0}.llnow .lts{font-size:12px;color:var(--muted)}.llnow .ltr{margin-top:7px}.llnow .ltr .btn{width:100%}
 </style>
 
 <div id="stage"></div>
@@ -1043,7 +1045,7 @@ function showHeldBlock(id){const x=showHeldAll().find(x=>x.b.id===id);return x?x
 function showHeadingTo(b){const s=G.segs&&G.segs[G.segs.length-1];return !!(s&&s.k==='snack'&&s.act==='show'&&s.name===b.name)}
 function showItemOf(b){const S=showsFor(b.pk,G.date);return S&&S.items?S.items.find(i=>i.id===b.sid)||null:null}
 function showStartHeld(b){if(!b.node){toast('No map spot for '+b.name+' yet');return false}
-  if(!showGoSegs(b.node,b.name,Math.max(10,b.at+(b.show||0)-G.t)))return false;G.plan.blkDone=G.plan.blkDone||{};G.plan.blkDone[b.id]=1;return true}
+  if(!showGoSegs(b.node,b.name,Math.max(10,b.at+(b.show||0)-G.t)))return false;G.plan.blkDone=G.plan.blkDone||{};G.plan.blkDone[b.id]=Math.max(1,Math.round(G.t));return true}
 function showToast(b,text){const el=document.createElement('div');el.className='toast ll';el.innerHTML=`<span>${text}</span>`;
   el.onclick=()=>{try{if(G.started&&!G.over&&!showHeadingTo(b)&&(!G.segs||effectiveStart().can)&&showStartHeld(b)){el.remove();sayBubble('Showtime!')}else openPlan()}catch(e){showErr(e)}};
   const box=$('#toasts');box.appendChild(el);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>el.remove(),9000);
@@ -3886,7 +3888,7 @@ function openLL(){const L=G.LL,t=G.t,D=dijkstra(effectiveStart().node,t/60),held
   ${book}${sp}${prem}
   <p class="note" style="margin-top:12px">1-hour return windows; tap points take you 5 min early to about an hour late. Multi Pass: each ride once a day. Single Pass: max 2 a day, no refunds. Prices are estimates. Spent today ≈$${L.spent}/person.</p></div>`);
   sheetIn.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a,p=G.LL.passes.find(x=>x.id==b.dataset.p),r=RIDE_BY[b.dataset.r];
-    switch(a){case 'go':openRide(llR(p));break;case 'time':openLLTime(p);break;case 'swap':openLLSwap(p);break;
+    switch(a){case 'go':{const r=llR(p),w=llWinState(p,G.t);if(p.st==='active'&&(w==='open'||w==='grace')&&effectiveStart().can&&autoCur()!==r){closeSheet();llGoNow(r)}else openRide(r);break}case 'time':openLLTime(p);break;case 'swap':openLLSwap(p);break;
       case 'cancel':if(llView.confirm===p.id){llCancel(p);llView.confirm=null;toast(`${llR(p).short} booking cancelled`)}else llView.confirm=p.id;openLL();break;
       case 'mep':openRides(llR(p).pk);break;
       case 'book':{if(G.real){openLLEnter(r);break}const res=llBook(r,G.t);toast(res.ok?`Booked ${r.short} · ${fmtClock(res.p.start)}–${fmtClock(res.p.end)}`:res.why);openLL();break}
@@ -4282,7 +4284,7 @@ function planBind(root,v){const pr=v.pr,s=v.s;try{nowBind(root)}catch(e){showErr
 function dpStartBlk(pr){const pk0=G.plan&&dpLegs(G.plan.settings)[G.plan.legI||0]?dpLegs(G.plan.settings)[G.plan.legI||0].pk:currentPark();
   {const es=effectiveStart();if(es.away){if(!awayBlkOK(pr.blk.name,pk0)){toast(es.note);return}}else if(G.segs&&!es.can){toast(es.note||'Finish this ride first');return}}
   if(G.segs&&G.segs[G.seg]&&G.segs[G.seg].k==='snack')awayEnd(G.segs[G.seg]);   // starting the next stop shows the one before is over
-  if(pr.blk.user){const b=showHeldBlock(pr.blk.id)||pr.blk;if(showStartHeld(b)){sayBubble('Showtime!');planDone()}return}const b=pr.blk,dur=Math.max(b.walk+b.dur,b.at?b.at-(b.meal?15:0)+b.dur-G.t:0);G.plan.blkDone[b.id]=1;if(b.meal)G.plan.lunchAt=G.t;const aw=awayOf(b.name,pk0),sg={k:'snack',dur:Math.round(dur),el:0,started:false,name:b.name,act:b.meal?'dine':undefined};
+  if(pr.blk.user){const b=showHeldBlock(pr.blk.id)||pr.blk;if(showStartHeld(b)){sayBubble('Showtime!');planDone()}return}const b=pr.blk,dur=Math.max(b.walk+b.dur,b.at?b.at-(b.meal?15:0)+b.dur-G.t:0);G.plan.blkDone[b.id]=Math.max(1,Math.round(G.t));if(b.meal)G.plan.lunchAt=G.t;const aw=awayOf(b.name,pk0),sg={k:'snack',dur:Math.round(dur),el:0,started:false,name:b.name,act:b.meal?'dine':undefined};
   if(aw){sg.away=aw.at?'at':aw.dir;sg.awayName=aw.A.name;if(aw.at)G.away=aw.A.name}
   G.segs=[sg];G.seg=0;sayBubble(aw&&!aw.at?'All aboard!':b.meal?'Food!':'Off we go');planDone()}
 // at Conservation Station with no train back left in the plan: take it now (the plan picks up from Africa)
@@ -4439,7 +4441,7 @@ function actStart(k){const A=ACT[k];if(!A)return;const segs=G.segs,s=segs&&segs[
     else{if(s&&s.k==='transit')G.node=s.toNode;else if(s&&s.k==='walk'&&s.done>s.len/2)G.node=s.bNode;
       if(s&&s.k==='queue'&&s.started&&!s.ll)addMood(-3,'Gave up on that line');G.segs=null;G.trip=null;G.tripEnd=null;showTrip(null)}}
   let name=A.n,dur=A.dur;
-  if(k==='dine'&&G.plan){const pr=dpProgress();if(pr&&pr.blk&&pr.blk.meal){G.plan.blkDone[pr.blk.id]=1;G.plan.lunchAt=G.t;name=pr.blk.name;dur=pr.blk.dur||dur}else if(pr&&pr.meal){G.plan.lunchAt=G.t;name='Lunch';dur=DP_LUNCH}
+  if(k==='dine'&&G.plan){const pr=dpProgress();if(pr&&pr.blk&&pr.blk.meal){G.plan.blkDone[pr.blk.id]=Math.max(1,Math.round(G.t));G.plan.lunchAt=G.t;name=pr.blk.name;dur=pr.blk.dur||dur}else if(pr&&pr.meal){G.plan.lunchAt=G.t;name='Lunch';dur=DP_LUNCH}
     // a real meal after mid-morning replaces the plan's lunch break (the replan when you finish drops it)
     else if(G.plan.settings.lunch&&!G.plan.lunchAt&&G.t>=630){G.plan.lunchAt=G.t;G.plan.lunchFromAct=1}}
   G.segs=[{k:'snack',act:k,name,dur,el:0,started:false}];G.seg=0;sayBubble(A.ic+' '+name);closeSheet();placePlayer();rtHudK='';runDirty();toast(`${A.ic} ${name} started`)}
@@ -5111,8 +5113,20 @@ function pvWaitsHTML(pk){const st=effectiveStart(),D=dijkstra(st.node,G.t/60),pl
   rows.sort((a,b)=>(a.w==null)-(b.w==null)||(a.w-b.w)||(a.eta-b.eta));
   const P=PARKS[pk],live=liveActive();
   return `<h3>Waits now · ${P.short} <small>${live?'live':'typical for today'} · shortest first · ★ in your plan</small></h3><div class="pvw">${rows.map(x=>`<button class="pvc${plan.has(x.r.id)?' pl':''}${x.rid?' rd':''}" data-pvr="${x.r.id}"><span class="nm">${plan.has(x.r.id)?'★ ':''}${x.rid?'✓ ':''}${x.r.short}${x.p&&x.p.st==='active'?` <span class="pll">⚡${fmtClock(x.p.start).replace(/ [AP]M/,'')}</span>`:''}</span><span class="w ${x.c}">${x.txt}</span></button>`).join('')}</div>${live?'<p class="note" style="margin-top:6px">Live waits <a href="https://queue-times.com/" target="_blank" rel="noopener" style="color:var(--muted)">Powered by Queue-Times.com</a>.</p>':''}`}
+// Dec 7 (Nick): with overlapping windows, missing the first "head there" alert left no quick way to say "ride that pass first, then
+// the other". A held pass whose window is open (or in its grace hour) and isn't where you're already heading gets a Ride it now card
+// on the Now tab; it goes there with the pass and replans the rest around it (Undo for 10 s, like any replan).
+function llOpenNow(){if(!G.started||G.over)return[];const es=effectiveStart();if(!es.can||es.away)return[];const cur=autoCur(),q=G.segs&&G.segs[G.seg];
+  if(q&&q.k==='queue'&&q.started)return[];let nx='';try{nx=G.plan?cdNextSig():''}catch(e){}
+  return G.LL.passes.filter(p=>p.st==='active'&&(llWinState(p,G.t)==='open'||llWinState(p,G.t)==='grace')&&!(cur&&cur.id===p.rid)&&!G.ridden.includes(p.rid)&&!(!cur&&nx==='r:'+p.rid)&&rideState(RIDE_BY[p.rid],G.t)!=='down').sort((a,b)=>a.end-b.end)}
+function llGoNow(r){if(!r||!llUse(r))return;const before=G.segs;go(r,true);if(G.segs===before)return;if(G.plan){try{const sn=planSnap(),n=autoReplan([{k:'manual',text:`${r.short} first with your Lightning Lane`}],true);if(n)editUndoToast(`${r.short} first · plan updated around it`,()=>planRestore(sn,'riding '+r.short+' first'))}catch(e){showErr(e)}}if(PV.on)pvRefresh(true)}
+function llOpenNowHTML(){const L=llOpenNow();if(!L.length)return '';const D=dijkstra(effectiveStart().node,G.t/60),nx=(()=>{try{const v=cdNextLabel&&cdNextLabel();return v||''}catch(e){return ''}})();
+  return L.map(p=>{const r=RIDE_BY[p.rid],w=llWinState(p,G.t),eta=Math.round(D.dist[NI[r.nodeId]]||0);
+    return `<div class="llnow" role="region" aria-label="Lightning Lane open now"><div class="ltt">⚡ Pass open now</div><div class="ltb">${r.name}</div>
+    <div class="lts">${w==='open'?`window ends ${fmtClock(p.end)}`:`window ended ${fmtClock(p.end)} · tap points usually take you until about ${fmtClock(p.end+LL_LATE)}`} · ${fmtDur(eta)} away${nx?` · plan's next: ${nx}`:''}</div>
+    <div class="ltr"><button class="btn ll" data-llnow="${r.id}">Ride it now</button></div></div>`}).join('')}
 function pvLLHTML(){const act=G.LL.passes.filter(p=>p.st==='active'||p.st==='mep').sort((a,b)=>a.start-b.start);if(!act.length)return '';
-  return `<div class="pvll">${act.map(p=>`<button class="pvlb" data-pvll="1">⚡ ${RIDE_BY[p.rid].short} · ${p.st==='mep'?'went down · good all day':fmtClock(p.start).replace(/ [AP]M/,'')+'–'+fmtClock(p.end)}</button>`).join('')}</div>`}
+  return `${llOpenNowHTML()}<div class="pvll">${act.map(p=>`<button class="pvlb" data-pvll="1">⚡ ${RIDE_BY[p.rid].short} · ${p.st==='mep'?'went down · good all day':fmtClock(p.start).replace(/ [AP]M/,'')+'–'+fmtClock(p.end)}</button>`).join('')}</div>`}
 // ---- Plan tab (row 72) ----
 // per-step extras on the plan's own rows: 🔒 for a held pass / dining reservation, why the step is where it is, and the live
 // confidence that the ride still gets done (CONF per-ride share of modelled days, plus a matching risk)
@@ -5253,7 +5267,7 @@ function pvRefresh0(force){if(!PV.on||!G.started||G.over)return;const now=perfor
   try{nowBarRender(v)}catch(e){showErr(e)}
   // bottom tab bar (row 72): Now · Plan · ⚡ LL · Waits · ⋯; the Now card and task card show on the Now tab only (Nick, Nov 25)
   pvTabsUI()
-  bindAll(el,{'[data-llt]':b=>llTaskDo(b),'[data-pvr]':b=>openRide(RIDE_BY[b.dataset.pvr]),'[data-pvll]':()=>{llView.confirm=null;openLL()},'[data-auto-undo]':()=>autoUndo(),'[data-pvtab]':b=>pvTab(b.dataset.pvtab)});{const d=el.querySelector('details.confc');if(d)d.addEventListener('toggle',()=>{PV.confOpen=d.open})}planDotUI()}
+  bindAll(el,{'[data-llt]':b=>llTaskDo(b),'[data-llnow]':b=>llGoNow(RIDE_BY[b.dataset.llnow]),'[data-pvr]':b=>openRide(RIDE_BY[b.dataset.pvr]),'[data-pvll]':()=>{llView.confirm=null;openLL()},'[data-auto-undo]':()=>autoUndo(),'[data-pvtab]':b=>pvTab(b.dataset.pvtab)});{const d=el.querySelector('details.confc');if(d)d.addEventListener('toggle',()=>{PV.confOpen=d.open})}planDotUI()}
 $('#bNow').onclick=()=>pvTab('now');$('#bWaits').onclick=()=>pvTab('waits');$('#bLL').onclick=()=>pvTab('ll');$('#bMore').onclick=()=>openMore();
 function pvSizes(){const t=$('#top'),b=$('#bottom'),n=$('#pvNow'),r=document.documentElement.style;r.setProperty('--topH',(t.hidden?0:t.offsetHeight)+'px');r.setProperty('--botH',(b.hidden?0:b.offsetHeight)+'px');r.setProperty('--nowH',(n&&n.firstChild?n.offsetHeight:0)+'px');const sp=$('#pvStrip'),sh=sp&&sp.firstChild?sp.offsetHeight:0;r.setProperty('--stripH',sh+'px');
   if(PV.on&&PV.stripH!=null&&sh!==PV.stripH){const pv=$('#pv');if(pv&&pv.scrollTop>0)pv.scrollTop+=sh-PV.stripH}PV.stripH=sh}
@@ -5323,7 +5337,7 @@ const PVA_PX=1.5,PVA_LATE=5,PVA_WAIT=2;var PVA={det:{}};
 function pvaItems(res){const out=[];(res&&res.steps||[]).forEach((s,i)=>{
   if(s.k==='ride'&&s.rid)out.push({k:'r',i,rid:s.rid,t0:Math.round(s.q0),t1:Math.round(s.end),wait:Math.round(s.wait||0),how:s.how,must:!!s.must,extra:!!s.extra});
   if(s.k==='hop')out.push({k:'h',i,t0:Math.round(s.leave),t1:Math.round(s.arr),to:s.to});
-  for(const b of s.blocks||[])if(b.start!=null&&!b.missed)out.push({k:'b',i,id:b.id,name:b.name,t0:Math.round(b.start),t1:Math.round(b.end!=null?b.end:b.start+(b.dur||30)),at:b.at!=null?Math.round(b.at):null,meal:!!b.meal,user:!!b.user,meet:!!b.meet});
+  for(const b of s.blocks||[])if(b.start!=null&&!b.missed)out.push({k:'b',i,id:b.id,name:b.name,t0:Math.round(b.start),t1:Math.round(b.end!=null?b.end:b.start+(b.dur||30)),at:b.at!=null?Math.round(b.at):null,walk:Math.round(b.walk||0),meal:!!b.meal,user:!!b.user,meet:!!b.meet});
   if(s.meal)out.push({k:'l',i,t0:Math.round(s.meal.start),t1:Math.round(s.meal.end)})});return out}
 const pvaLLh=h=>h==='ll'||h==='sp'||h==='prem'||h==='mep';
 function pvaName(it){return it.k==='r'?(RIDE_BY[it.rid]?RIDE_BY[it.rid].short:it.rid):it.k==='l'?'🍔 Lunch':it.k==='h'?'🚝 Hop'+(it.to&&PARKS[it.to]?' → '+PARKS[it.to].short:''):(it.meal?'🍽 ':it.user?(it.meet?'🤝 ':'🎭 '):'📍 ')+it.name}
@@ -5333,28 +5347,33 @@ function pvaData(){const P=G.plan,t=G.t,pr=P?dpProgress():null,cur=P?pvaItems(P.
   let base=G.planFirst&&Array.isArray(G.planFirst.tl)?G.planFirst.tl.map(x=>Object.assign({},x)):null,fb=!base;
   if(fb){base=[];for(const e of log)if(e.pl&&e.pl.q0!=null){const r=RIDE_BY[e.rid];base.push({k:'r',rid:e.rid,t0:e.pl.q0,t1:e.pl.q0+(e.pl.wait||0)+(r?r.dur:5),wait:e.pl.wait,how:e.pl.how,fb:1})}}
   const curTodo=cur.filter(it=>it.k==='r'?!(pr&&pr.done[it.i]):it.k==='b'?!(P.blkDone&&P.blkDone[it.id]):it.k==='l'?P.lunchAt==null:it.k==='h'?it.t1>t:false);
-  const used=new Set(),usedLog=new Set(),plan=[],act=[];
+  const used=new Set(),usedLog=new Set(),plan=[],act=[],bd=P&&P.blkDone||{};
   const takeTodo=f=>{const j=curTodo.findIndex((x,j)=>!used.has(j)&&f(x));if(j>=0)used.add(j);return j>=0?curTodo[j]:null};
+  const fut=c=>c.k==='r'&&pvaLLh(c.how)||c.k==='b'&&c.meal&&c.at!=null?'res':'next';
+  // a fixed block you started: when (blkDone holds the start time since Dec 7; older runs stored 1)
+  const blkAt=(id,it)=>{const v=bd[id];if(typeof v==='number'&&v>1)return v+(it.walk||0);const c=cur.find(x=>x.k==='b'&&x.id===id);return c?c.t0:it.t0};
+  const mealDone=[];
   for(const it of base){const o={it,name:pvaName(it),t0:it.t0,t1:it.t1};
     if(it.k==='r'){const e=done.find(e=>!usedLog.has(e)&&e.rid===it.rid);
       if(e){usedLog.add(e);const at=e.q0!=null?e.q0:e.on;o.e=e;o.d=at-it.t0;o.s=o.d>=PVA_LATE?'late':'ok';e._pl=it}
       else if(inLine&&inLine.rid===it.rid&&!usedLog.has(inLine)){usedLog.add(inLine);o.s='doing';o.d=inLine.q0-it.t0;inLine._pl=it}
-      else{const c=takeTodo(x=>x.k==='r'&&x.rid===it.rid);if(c){o.s=pvaLLh(c.how)?'res':'next';o.cur=c;o.t0=c.t0;o.t1=c.t1}else o.s='drop'}}
-    else if(it.k==='b'){const c=cur.find(x=>x.k==='b'&&x.id===it.id);
-      if(c&&P.blkDone&&P.blkDone[it.id]){o.s=c.t0-it.t0>=PVA_LATE?'late':'ok';o.d=c.t0-it.t0;o.cur=c}
-      else{const c2=takeTodo(x=>x.k==='b'&&x.id===it.id);if(c2){o.s=c2.meal&&c2.at!=null?'res':'next';o.cur=c2;o.t0=c2.t0;o.t1=c2.t1}else o.s='drop'}}
-    else if(it.k==='l'){if(P&&P.lunchAt!=null){o.d=P.lunchAt-it.t0;o.s=o.d>=PVA_LATE?'late':'ok'}else{const c=takeTodo(x=>x.k==='l');if(c){o.s='next';o.cur=c;o.t0=c.t0;o.t1=c.t1}else o.s='drop'}}
-    else{const c=takeTodo(x=>x.k==='h');o.s=c?'next':it.t1<=t?'hop':'drop';if(c){o.t0=c.t0;o.t1=c.t1}}
+      else{const c=takeTodo(x=>x.k==='r'&&x.rid===it.rid);if(c){o.s=fut(c);o.cur=c;o.d=c.t0-it.t0}else o.s='drop'}}
+    else if(it.k==='b'){if(bd[it.id]){const at=blkAt(it.id,it);o.d=at-it.t0;o.s=o.d>=PVA_LATE?'late':'ok';mealDone.push({it,at});takeTodo(x=>x.k==='b'&&x.id===it.id)}
+      else{const c=takeTodo(x=>x.k==='b'&&x.id===it.id);if(c){o.s=fut(c);o.cur=c;o.d=c.t0-it.t0}else o.s='drop'}}
+    else if(it.k==='l'){if(P&&P.lunchAt!=null){o.d=P.lunchAt-it.t0;o.s=o.d>=PVA_LATE?'late':'ok'}else{const c=takeTodo(x=>x.k==='l');if(c){o.s='next';o.cur=c;o.d=c.t0-it.t0}else o.s='drop'}}
+    else{const c=takeTodo(x=>x.k==='h');o.s=c?'next':it.t1<=t?'hop':'drop';if(c)o.cur=c}
     if(it.fb&&o.s==='drop')continue;plan.push(o)}
-  // added since the first plan (or everything ahead, for older saves)
-  curTodo.forEach((c,j)=>{if(used.has(j))return;if(c.k==='r'&&inLine&&inLine.rid===c.rid&&!usedLog.has(inLine)){usedLog.add(inLine);inLine._pl=c;plan.push({it:c,name:pvaName(c),t0:c.t0,t1:c.t1,s:'doing',add:!fb,d:inLine.q0-c.t0});return}
-    plan.push({it:c,name:pvaName(c),t0:c.t0,t1:c.t1,s:c.k==='r'&&pvaLLh(c.how)||c.k==='b'&&c.meal&&c.at!=null?'res':'next',add:!fb,cur:c})});
+  // blocks done that the first plan didn't have (added later): still show them as done
+  for(const c of cur)if(c.k==='b'&&bd[c.id]&&!mealDone.some(m=>m.it.id===c.id))mealDone.push({it:c,at:blkAt(c.id,c)});
   for(const e of log){if(e.q0==null&&e.on==null)continue;const r=RIDE_BY[e.rid],nm=r?r.short:e.rid,t0=e.q0!=null?e.q0:e.on,pw=e._pl&&e._pl.wait!=null?e._pl.wait:e.pl&&e.pl.wait!=null?e.pl.wait:e.est;
     if(!e.done){const so=Math.round(t-t0);act.push({e,name:nm,t0,t1:Math.max(t,t0+5),pw,w:so,s:pw!=null&&so>pw+PVA_WAIT?'long':'doing'});continue}
     if(e.left){act.push({e,name:nm,t0,t1:e.end,s:'left'});continue}
     act.push({e,name:nm,t0,t1:e.end,pw,w:e.wait,s:e.wait==null||pw==null?'unk':e.wait<=pw+PVA_WAIT?'ok':'long'})}
-  if(P){if(P.lunchAt!=null)act.push({name:'🍔 Lunch',t0:P.lunchAt,t1:P.lunchAt+DP_LUNCH,s:'meal'});
-    for(const c of cur)if(c.k==='b'&&P.blkDone&&P.blkDone[c.id])act.push({name:pvaName(c),t0:c.t0,t1:c.t1,s:'meal'})}
+  for(const m of mealDone)act.push({it:m.it,name:pvaName(m.it),t0:m.at,t1:m.at+Math.max(10,m.it.t1-m.it.t0),s:'meal'});
+  // generic lunch only when no meal block took its place (a meal reservation sets lunchAt too)
+  if(P&&P.lunchAt!=null&&!mealDone.some(m=>m.it.meal&&Math.abs(m.at-(m.it.walk||0)-P.lunchAt)<2))act.push({name:'🍔 Lunch',t0:P.lunchAt,t1:P.lunchAt+DP_LUNCH,s:'meal'});
+  // what's still ahead, as currently planned, goes in the Actual column (projected); purple = Lightning Lane / reservation
+  for(const c of curTodo){if(c.k==='r'&&inLine&&inLine.rid===c.rid)continue;act.push({it:c,cur:c,name:pvaName(c),t0:c.t0,t1:c.t1,s:fut(c),proj:1,add:!fb&&!base.some(b=>b.k===c.k&&(c.k==='r'?b.rid===c.rid:c.k==='b'?b.id===c.id:true))})}
   for(const e of log)delete e._pl;
   return{plan,act,fb,t}}
 // greedy lanes for overlapping blocks within one column
@@ -5373,24 +5392,25 @@ function pvaGlance(D){const P=G.plan,F=G.planFirst,out=[],tile=(c,l,v)=>out.push
   try{const R=resBuild(),L=R.ll,miss=(G.LL.passes||[]).filter(p=>p.st==='expired').length;tile(miss?'y':L.list.length?'g':'n','Lightning Lanes',L.list.length||miss?`${L.list.length} used · saved ~${fmtDur(L.saved)}${miss?` · ${miss} missed`:''}`:'none used yet')}catch(e){}
   return `<div class="pvgl">${out.join('')}</div>`}
 function pvaDet(x,col){const f=v=>v!=null?fmtClock(v):'?',it=x.it;
-  if(col==='a'){const e=x.e;if(!e)return `${x.name} · ${f(x.t0)}–${f(x.t1)}`;const b=[`in line ${f(e.q0!=null?e.q0:e.on)}`];
+  if(col==='a'){const e=x.e;if(x.proj){const c=x.cur,b=[`planned ${f(x.t0)}–${f(x.t1)}`];if(x.add)b.push('added since the first plan');if(c.k==='r'&&pvaLLh(c.how))b.push('⚡ Lightning Lane');if(c.k==='b'&&c.at!=null)b.push(`🔒 booked ${f(c.at)}`);return `<b>${x.name}</b> · still ahead · ${b.join(' · ')}`}
+    if(!e)return `<b>${x.name}</b> · ${f(x.t0)}–${f(x.t1)}`;const b=[`in line ${f(e.q0!=null?e.q0:e.on)}`];
     if(x.s==='left')b.push(`left the line ${f(e.end)}`);else if(!e.done)b.push(`waiting ${x.w}m so far${x.pw!=null?` · planned ${x.pw}m`:''}`);else{b.push(e.wait!=null?`waited ${e.wait}m${x.pw!=null?` vs ${x.pw}m planned${e.wait>x.pw+PVA_WAIT?` (+${e.wait-x.pw}m)`:''}`:''}`:'counted with ✓ (wait not timed)');b.push(`off ${f(e.end)}`)}
     return `<b>${x.name}</b> · ${b.join(' · ')}`}
   const b=[];if(x.s==='ok'||x.s==='late'){b.push(`first plan ${f(it.t0)}`);const at=x.e?(x.e.q0!=null?x.e.q0:x.e.on):it.t0+x.d;b.push(`started ${f(at)}${Math.abs(x.d)>=1?` (${x.d>0?'+':'−'}${Math.round(Math.abs(x.d))}m)`:''}`)}
   else if(x.s==='drop')b.push(`was planned ${f(it.t0)} · no longer in the plan`);
   else if(x.s==='doing')b.push(`in line now · planned ${f(it.t0)}`);
-  else{b.push(`planned ${f(x.t0)}–${f(x.t1)}`);if(x.cur&&it!==x.cur&&Math.abs(x.cur.t0-it.t0)>=5)b.push(`first plan ${f(it.t0)}`);if(x.add)b.push('added since the first plan');const c=x.cur||it;if(c.k==='r'&&pvaLLh(c.how))b.push('⚡ Lightning Lane');if(c.k==='b'&&c.at!=null)b.push(`🔒 booked ${f(c.at)}`)}
+  else{b.push(`first plan ${f(it.t0)}`);if(x.cur&&Math.abs(x.cur.t0-it.t0)>=5)b.push(`now planned ${f(x.cur.t0)} (${x.cur.t0>it.t0?'+':'−'}${Math.round(Math.abs(x.cur.t0-it.t0))}m)`);const c=x.cur||it;if(c.k==='r'&&pvaLLh(c.how))b.push('⚡ Lightning Lane');if(c.k==='b'&&c.at!=null)b.push(`🔒 booked ${f(c.at)}`)}
   return `<b>${x.name}</b> · ${PVA_LAB[x.s]||''} · ${b.join(' · ')}`}
 function pvaHTML(){const D=pvaData(),all=[...D.plan,...D.act];if(!all.length)return '<p class="note">No plan and nothing done yet today. Make a plan and this fills in as the day goes.</p>';
   const t0=Math.floor(Math.min(D.t,...all.map(x=>x.t0))/60)*60,t1=Math.ceil(Math.max(D.t+1,...all.map(x=>x.t1))/60)*60,H=Math.round((t1-t0)*PVA_PX),y=v=>Math.round((v-t0)*PVA_PX);
   PVA.det={};let n=0;const blocks=(L,col)=>pvaLanes(L).map(x=>{const id=col+(n++);PVA.det[id]=pvaDet(x,col);const top=y(x.t0),h=Math.max(16,y(x.t1)-top-1),w=100/x.nl;
-    return `<button class="pvab s-${x.s}${x.add?' add':''}" data-pva="${id}" style="top:${top}px;height:${h}px;left:calc(${x.ln*w}% + 1px);width:calc(${w}% - 3px)" aria-label="${(PVA.det[id]||'').replace(/<[^>]+>/g,'').replace(/"/g,'')}"><span>${x.name}</span>${h>=30?`<small>${fmtClock(x.t0).replace(/ [AP]M/,'')}${x.s==='late'||x.s==='ok'?(Math.abs(x.d)>=PVA_LATE?` ${x.d>0?'+':'−'}${Math.round(Math.abs(x.d))}m`:''):x.w!=null&&x.pw!=null?` · ${x.w}/${x.pw}m`:''}</small>`:''}</button>`}).join('');
+    return `<button class="pvab s-${x.s}${x.proj?' add':''}" data-pva="${id}" style="top:${top}px;height:${h}px;left:calc(${x.ln*w}% + 1px);width:calc(${w}% - 3px)" aria-label="${(PVA.det[id]||'').replace(/<[^>]+>/g,'').replace(/"/g,'')}"><span>${x.name}</span>${h>=30?`<small>${fmtClock(x.t0).replace(/ [AP]M/,'')}${x.d!=null&&x.s!=='drop'&&Math.abs(x.d)>=PVA_LATE?` ${x.d>0?'+':'−'}${Math.round(Math.abs(x.d))}m${x.s==='next'||x.s==='res'?' now':''}`:''}${x.w!=null&&x.pw!=null?` · ${x.w}/${x.pw}m`:''}${x.add?' · new':''}</small>`:''}</button>`}).join('');
   let hr='';for(let m=t0;m<=t1;m+=60)hr+=`<div class="pvah" style="top:${y(m)}px"><span>${fmtClock(m).replace(':00','')}</span></div>`;
-  const lg=['ok','late','drop','res','next','long'].map(k=>`<span class="pvlg s-${k}"><i></i>${k==='ok'?'on time / shorter':k==='late'?'ran late':k==='long'?'longer wait':PVA_LAB[k]}</span>`).join('');
+  const lg=['ok','late','drop','res','next','long','meal'].map(k=>`<span class="pvlg s-${k}"><i></i>${k==='ok'?'on time / shorter':k==='late'?'ran late':k==='long'?'longer wait':PVA_LAB[k]}</span>`).join('')+'<span class="pvlg s-next add"><i></i>dashed = still ahead (current plan)</span>';
   return `${pvaGlance(D)}<div class="pvlgs">${lg}</div><div class="pvast"><div class="pvai"><span id="pvaInfo" aria-live="polite">Tap a block for details.</span><button class="btn sm" data-pvanow="1">↓ now</button></div>
   <div class="pvacols"><span></span><b>Planned</b><b>Actual</b></div></div><div class="pvach" style="height:${H}px">${hr}<div class="pvanow" style="top:${y(D.t)}px"><span>now</span></div>
   <div class="pvac pl">${blocks(D.plan,'p')}</div><div class="pvac ac">${blocks(D.act,'a')}</div></div>
-  <p class="note">${D.fb?'Planned times come from the plan as it stood when you got in each line (this day was saved before the first-plan record existed). ':'Planned = your first plan of the day; steps still ahead sit at their current planned time. '}Late = started ${PVA_LATE}+ min after the first plan. Longer = waited more than ${PVA_WAIT} min over the planned wait. Dashed = added since the first plan.</p>`}
+  <p class="note">${D.fb?'Planned times come from the plan as it stood when you got in each line (this day was saved before the first-plan record existed). ':'Planned = your first plan of the day, at its own times. Actual = what you did, then (dashed) the rest of the day as it\'s planned now. '}Late = started ${PVA_LATE}+ min after the first plan. Longer = waited more than ${PVA_WAIT} min over the planned wait. "new" = added since the first plan.</p>`}
 function openPVA(){if(!G.started||G.over)return;openSheet(`<div class="sh"><h2>Plan vs actual</h2><button class="x" aria-label="Close">×</button></div><div class="sb" id="pvaSb">${pvaHTML()}</div>`);
   bindAll(sheetIn,{'[data-pvanow]':()=>{const sb=sheetIn.querySelector('#pvaSb'),nw=sheetIn.querySelector('.pvanow'),ch=sheetIn.querySelector('.pvach');if(sb&&nw&&ch)sb.scrollTop=Math.max(0,ch.offsetTop+nw.offsetTop-sb.clientHeight/2)},'[data-pva]':b=>{sheetIn.querySelectorAll('.pvab.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');const i=sheetIn.querySelector('#pvaInfo');if(i)i.innerHTML=PVA.det[b.dataset.pva]||''}})}
 
